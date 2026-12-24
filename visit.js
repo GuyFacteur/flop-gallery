@@ -2,11 +2,11 @@
 const byId=id=>document.getElementById(id);
 const canvas=byId('world'),museum=byId('museum'),btn=byId('enter'),help=byId('guide'),stick=byId('stick');
 const radius=.32,blocks=[[-6.55,1.3,-2.62,-1.92],[4.2,8.5,1.49,2.31],[-8.485,-7.815,5.215,5.885],
- [-10,-5,-14.32,-14],[-1.6,10,-14.32,-14],[-3.635,-2.965,-33.235,-32.565]];
+ [-10,-5,-14.32,-14],[-1.6,10,-14.32,-14],[-3.635,-2.965,-33.235-mewExtra,-32.565-mewExtra]];
 const pos={x:0,y:1.62,z:8.5},velocity={x:0,z:0},joystick={x:0,z:0},keys=new Set();
 let hall,yaw=0,pitch=0,running=false,visited=false,drag=null,thumb=null,last=0,dirty=true,timer;
 let mode='paused',attempt=0,zoom=1,zoomTarget=1,stopIndex=0;
-const views=['#hall','#amphinobi','#charkos','#pikachu','#verso','#mew','#rumble','#mew-verso'];
+const views=['#hall','#amphinobi','#charkos','#pikachu','#verso','#mew','#rumble','#mew-verso','#mew-centre'];
 const linkedView=()=>Math.max(0,views.indexOf(location.hash.toLowerCase()));
 const stops=byId('stops'),tourToggle=byId('tourToggle');
 const inspect=byId('inspect'),scans=byId('scans');
@@ -64,10 +64,12 @@ function reset(index=0){
   pos.x=-9.08;pos.z=5.55;yaw=-Math.PI/2;pitch=0;
  }else if(index===5){
   pos.x=-3.3;pos.z=-15.15;yaw=0;pitch=.03;
+ }else if(index===8){
+  pos.x=-3.3;pos.z=-14.62-mewBays*bayLength/2;yaw=0;pitch=.03;
  }else if(index===6){
-  pos.x=-3.3;pos.z=portrait?-30.66:-29.88;yaw=0;pitch=.06;
+  pos.x=-3.3;pos.z=(portrait?-30.66:-29.88)-mewExtra;yaw=0;pitch=.06;
  }else if(index===7){
-  pos.x=-3.3;pos.z=-33.92;yaw=Math.PI;pitch=0;
+  pos.x=-3.3;pos.z=-33.92-mewExtra;yaw=Math.PI;pitch=0;
  }else{
   pos.x=portrait?1.15:3.35;pos.z=portrait?10.3:8.5;
   yaw=portrait?.115:.133;pitch=.034;
@@ -92,7 +94,7 @@ function pause(){
 function useDrag(){
  if(!running||mode!=='pending'||document.pointerLockElement===canvas)return;
  mode='drag';museum.classList.add('free');
- message('Clique et glisse pour regarder · 1 à 7 pour rejoindre une œuvre · Échap pour la pause',4300);
+ message('Clique et glisse pour regarder · 1 à 8 pour rejoindre une œuvre · Échap pour la pause',4300);
 }
 function lockChanged(){
  if(document.pointerLockElement===canvas){
@@ -169,7 +171,7 @@ window.addEventListener('keydown',e=>{
  if(help.open||scans.open||e.altKey||e.ctrlKey||e.metaKey)return;
  if(e.key.toLowerCase()==='f'&&!e.repeat&&centered){e.preventDefault();inspectCard(centered);return}
  if(e.key==='Escape'){toggleMenu(false);pause();return}
- if(hall&&/^(Digit|Numpad)[0-7]$/.test(e.code)){selectView(Number(e.code.slice(-1)));e.preventDefault();return}
+ if(hall&&/^(Digit|Numpad)[0-8]$/.test(e.code)){selectView(Number(e.code.slice(-1)));e.preventDefault();return}
  if(running&&e.key.toLowerCase()==='e'){zoomTo(2.65);return}
  if(mode==='drag'&&e.key.toLowerCase()==='r'&&!e.repeat){lockMouse();return}
  const dir=directions[e.key.toLowerCase()];if(!dir)return;
@@ -187,12 +189,12 @@ function move(dx,dz){
  }
  const x=pos.x-8.7,z=pos.z+3.4,d=Math.hypot(x,z),r=3.55+radius;
  if(d<r){pos.x=8.7+x*r/d;pos.z=-3.4+z*r/d}
- pos.x=clamp(pos.x,-10+radius,10-radius);pos.z=clamp(pos.z,-36+radius,12-radius);
+ pos.x=clamp(pos.x,-10+radius,10-radius);pos.z=clamp(pos.z,-36+radius-mewExtra,12-radius);
  if(pos.z<-14.16){
   pos.x=clamp(pos.x,-6.94+radius,.34-radius);
-  if(pos.z< -32.15){
-   const X=pos.x+3.3,Z=pos.z+32.15,len=Math.hypot(X,Z),limit=3.40-radius;
-   if(len>limit){pos.x=-3.3+X*limit/len;pos.z=-32.15+Z*limit/len}
+  if(pos.z< -32.15-mewExtra){
+   const X=pos.x+3.3,Z=pos.z+32.15+mewExtra,len=Math.hypot(X,Z),limit=3.40-radius;
+   if(len>limit){pos.x=-3.3+X*limit/len;pos.z=-32.15-mewExtra+Z*limit/len}
   }
  }
 }

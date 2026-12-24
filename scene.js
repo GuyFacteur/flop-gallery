@@ -3,11 +3,11 @@ async function buildHall(canvas) {
  const T=THREE;
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
  renderer.outputColorSpace=T.LinearSRGBColorSpace;
- const scene=new T.Scene(),eye=new T.PerspectiveCamera(64,1,.033,100);
+ const scene=new T.Scene(),eye=new T.PerspectiveCamera(64,1,.033,110+mewExtra);
  eye.rotation.order='YXZ';
  const mirror=new T.PerspectiveCamera(),reflected=new T.WebGLRenderTarget(768,512,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
  scene.background=new T.Color(.94,.955,.985);
- const sky=new T.Mesh(new T.SphereGeometry(64,32,20),new T.ShaderMaterial({
+ const sky=new T.Mesh(new T.SphereGeometry(72+mewExtra,32,20),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,
   vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'varying vec3 dir; void main(){vec3 v=normalize(dir);float t=smoothstep(.22,1.,v.y);vec3 c=mix(vec3(1.,.992,.965),vec3(.76,.853,.947),t);float glow=pow(max(0.,dot(v,normalize(vec3(.78,1.,.54)))),9.);gl_FragColor=vec4(c+glow*vec3(.25,.19,.115),1.);}'
@@ -65,7 +65,7 @@ async function buildHall(canvas) {
      float jamb=length(vec2(max(1.70-abs(p.x+3.3),0.),14.+p.z));
      col*=.83+.17*smoothstep(0.,.21,min(10.-abs(p.x),min(12.-p.z,jamb)));
      #else
-     vec2 local=p.xz+vec2(3.3,32.9);
+     vec2 local=p.xz+vec2(3.3,${(32.9+mewExtra).toFixed(3)});
      float side=abs(local.x),r=length(local);
      #ifdef ARENA
       col=col*.78+reflectCol*.116;
@@ -106,7 +106,7 @@ async function buildHall(canvas) {
      col=mix(col,vec3(dot(col,vec3(.30,.59,.11))),.68)+.01*fine;
      col*=.84+.16*smoothstep(0.,.042,p.y);
      if(n.y>.9){
-       vec2 q=p.z< -14.?abs(p.zx+vec2(32.9,3.3)):abs(p.xz-vec2(-8.15,5.55));
+       vec2 q=p.z< -14.?abs(p.zx+vec2(${(32.9+mewExtra).toFixed(3)},3.3)):abs(p.xz-vec2(-8.15,5.55));
        col*=.88+.12*smoothstep(.0,.015,.335-max(q.x,q.y));
        vec2 foot=max(abs(q-vec2(.0,.084))-vec2(.035,.015),vec2(0.));
        col*=.76+.24*smoothstep(.0,.019,length(foot));
@@ -127,18 +127,23 @@ async function buildHall(canvas) {
    #endif
    gl_FragColor=vec4(clamp((col-.5)*1.07+.523,0.,1.),1.);
  }`;
- const mats={},floors=[],walls=[];
- for(const [surface,vs,uv] of surfaces){
+ const batches=new Map(),floors=[],walls=[];
+ for(const [surface,vs,uv] of gallerySurfaces()){
   const name=surface==='night'&&vs.every(v=>v[1]===0)?'arena':surface;
+  if(!batches.has(name))batches.set(name,{points:[],coords:[],indices:[]});
+  const {points,coords,indices}=batches.get(name),k=points.length;
+  points.push(...vs);coords.push(...uv);indices.push(k,k+1,k+2,k,k+2,k+3);
+ }
+ for(const [name,{points,coords,indices}] of batches){
   const ground=['floor','mewfloor','arena'].includes(name);
   const g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Float32BufferAttribute(vs.flat(),3));
-  g.setAttribute('uv',new T.Float32BufferAttribute(uv.flat(),2));
-  g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();
-  if(!mats[name])mats[name]=new T.ShaderMaterial({
+  g.setAttribute('position',new T.Float32BufferAttribute(points.flat(),3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(coords.flat(),2));
+  g.setIndex(indices);g.computeVertexNormals();
+  const material=new T.ShaderMaterial({
    defines:{[name.toUpperCase()]:1},uniforms:{bake:{value:baked},grain:{value:grain},reflected:{value:ground?reflected.texture:null}},vertexShader:verts,fragmentShader:frag
   });
-  const mesh=new T.Mesh(g,mats[name]);scene.add(mesh);if(ground)floors.push(mesh);
+  const mesh=new T.Mesh(g,material);scene.add(mesh);if(ground)floors.push(mesh);
   if(!ground)walls.push(mesh);
  }
  await hangExhibition(T,scene,renderer);

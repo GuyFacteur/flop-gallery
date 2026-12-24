@@ -1,10 +1,44 @@
 'use strict';
+// Repeat pairs of interior bays, leaving the entrance and arena light maps intact.
+const mewPairs=14, bayLength=3.55, mewExtra=mewPairs*2*bayLength;
+const mewBays=4+2*mewPairs;
+function* gallerySurfaces(){
+ const start=-18.17,end=start-2*bayLength;
+ for(const [kind,v,uv] of surfaces){
+  const depths=v.map(p=>p[2]),near=Math.max(...depths),far=Math.min(...depths);
+  if(far>=start+.1){yield [kind,v,uv];continue}
+  const move=d=>[kind,v.map(([x,y,z])=>[x,y,z-d]),uv];
+  if(kind==='rib'){
+   const center=(near+far)/2;
+   if(center>end+.1&&center<start+.1)
+    for(let i=0;i<mewPairs;i++)yield move(i*2*bayLength);
+   yield move(mewExtra);
+  }else if(near<=start){
+   yield move(mewExtra);
+  }else{
+   // Slice the long floor, ceiling and walls along Z, interpolating their baked UVs.
+   function slice(a,b,offset){
+    const verts=[],coords=[];
+    v.forEach(([x,y,z],i)=>{
+     const j=v.findIndex(p=>p[0]===x&&p[1]===y&&p[2]!==z);
+     const depth=z===near?a:b, t=(depth-z)/(v[j][2]-z);
+     verts.push([x,y,depth-offset]);
+     coords.push(uv[i].map((u,k)=>u+t*(uv[j][k]-u)));
+    });
+    return [kind,verts,coords];
+   }
+   yield slice(near,start,0);
+   for(let i=0;i<mewPairs;i++)yield slice(start,end,i*2*bayLength);
+   yield slice(start,far,mewExtra);
+  }
+ }
+}
 function mewGallery(ctx){
  const {T,scene,mesh,group,flat,ink,textures,aniso}=ctx;
  const PI=Math.PI, cx=-3.30, midnight=flat(0x161928),charcoal=flat(0x2b2c39),
   white=flat(0xfaf8ff),ice=flat(0xdffbff),pink=flat(0xffc7e4),rose=flat(0xdb477e),red=flat(0xce2742);
  const box=(parent,x,y,z,w,h,d,m)=>mesh(parent,new T.BoxGeometry(w,h,d),m,x,y,z);
- const slab=group(cx,0,-32.90);
+ const slab=group(cx,0,-32.90-mewExtra);
  displayCase({...ctx,podium:slab,front:7});
  // Use the print coordinates from the supplied Mew card for both cut-outs.
  function motif(parent,outline,width,x,y,z,depth){
@@ -48,18 +82,39 @@ function mewGallery(ctx){
  box(entry,0,3.766,-.145,3.36,.017,.052,pink);
  sign(entry,1.45,.31,0,4.21,-.328,[['R E T O U R    /    0 1',.5,.48,'650','#332d3c']],PI);
  // The bays intentionally have no works. Their sequence is left to the collector.
- for(let i=0;i<4;i++){
-  const z=-16.395-3.55*i;
-  box(scene,cx,5.418,z,4.86,.064,.24,midnight);
-  box(scene,cx,5.38,z,4.54,.02,.112,white);
+ const bay=new T.Group();
+ {
+  const z=-16.395;
+  box(bay,cx,5.418,z,4.86,.064,.24,midnight);
+  box(bay,cx,5.38,z,4.54,.02,.112,white);
   for(const s of [-1,1]){
    const fixture=group(cx+s*2.15,5.10,z);
-   mesh(scene,new T.CylinderGeometry(.02,.02,.23,12),midnight,cx+s*2.15,5.276,z);
+   mesh(bay,new T.CylinderGeometry(.02,.02,.23,12),midnight,cx+s*2.15,5.276,z);
+   bay.add(fixture);
    fixture.rotation.z=s*.428;
    mesh(fixture,new T.CylinderGeometry(.087,.087,.26,24),charcoal);
    mesh(fixture,new T.CylinderGeometry(.073,.073,.009,24),white,0,-.132,0);
-   box(scene,cx+s*3.788,.082,z,.024,.164,3.40,midnight);
-   box(scene,cx+s*3.771,.147,z,.012,.017,3.40,pink);
+   box(bay,cx+s*3.788,.082,z,.024,.164,3.40,midnight);
+   box(bay,cx+s*3.771,.147,z,.012,.017,3.40,pink);
+  }
+ }
+ // Share each fixture across all bays in one instanced draw.
+ bay.updateMatrixWorld(true);
+ bay.traverse(obj=>{
+  if(!obj.isMesh)return;
+  const copies=new T.InstancedMesh(obj.geometry,obj.material,mewBays);
+  for(let i=0;i<mewBays;i++){
+   const transform=obj.matrixWorld.clone();
+   transform.elements[14]-=i*bayLength;
+   copies.setMatrixAt(i,transform);
+  }
+  scene.add(copies);
+ });
+ for(let i=0;i<mewBays;i+=4){
+  const number=String(i+1).padStart(2,'0');
+  for(const s of [-1,1]){
+   const label=group(cx+s*3.634,0,-14.86-i*bayLength,-s*PI/2);
+   sign(label,.32,.20,0,1.58,.001,[[number,.5,.68,'650','#493e50']]);
   }
  }
  // The curved LED panorama evokes the open-air arena printed on Mew 10/16.
@@ -127,7 +182,7 @@ function mewGallery(ctx){
      col*=.80+.20*sin(st.x*3.14159);
      gl_FragColor=vec4(col,1.);}`});
  }
- const arena=group(cx,0,-32.15);
+ const arena=group(cx,0,-32.15-mewExtra);
  // Keep the entire back of the display accessible from either side.
  function arc(r,lo,hi,material,span=1.56,center=0){
   const geo=new T.CylinderGeometry(r,r,hi-lo,144,1,true,PI-span+center,2*span);
@@ -150,16 +205,16 @@ function mewGallery(ctx){
  const yellow=new T.MeshPhongMaterial({color:ink(0xe4ac35),specular:ink(0x483419),shininess:24});
  for(const s of [-1,1]){
   for(const a of [.74,1.35]){
-   const post=group(cx+s*3.428*Math.sin(a),0,-32.15-3.428*Math.cos(a));
+   const post=group(cx+s*3.428*Math.sin(a),0,-32.15-mewExtra-3.428*Math.cos(a));
    mesh(post,new T.CylinderGeometry(.092,.123,1.64,8),yellow,0,.82,0);
    mesh(post,new T.CylinderGeometry(.129,.145,.143,8),charcoal,0,.072,0);
    for(const h of [1.32,1.51])mesh(post,new T.CylinderGeometry(.099,.099,.056,8),midnight,0,h,0);
   }
-  box(scene,cx+s*3.61,2.25,-30.60,.14,4.50,3.25,midnight);
-  box(scene,cx+s*3.53,1.075,-30.60,.025,.135,3.25,red);
-  box(scene,cx+s*3.53,1.195,-30.60,.025,.079,3.25,white);
-  box(scene,cx+s*3.53,4.14,-30.60,.025,.033,3.25,ice);
-  const panel=group(cx+s*3.519,0,-30.75,-s*PI/2);
+  box(scene,cx+s*3.61,2.25,-30.60-mewExtra,.14,4.50,3.25,midnight);
+  box(scene,cx+s*3.53,1.075,-30.60-mewExtra,.025,.135,3.25,red);
+  box(scene,cx+s*3.53,1.195,-30.60-mewExtra,.025,.079,3.25,white);
+  box(scene,cx+s*3.53,4.14,-30.60-mewExtra,.025,.033,3.25,ice);
+  const panel=group(cx+s*3.519,0,-30.75-mewExtra,-s*PI/2);
   sign(panel,2.65,1.21,0,2.61,.008,[['M E W',.41,.63,'800','#fff4fa'],['1 0   /   1 6      +      2 0 0 9',.86,.096,'650','#ec9fc3']]);
  }
  motif(arena,logo,2.18,0,3.085,-3.269,.091);
@@ -169,7 +224,7 @@ function mewGallery(ctx){
  for(let i=0;i<12;i++){
   const t=2*PI*i/12;
   mesh(slab,new T.CylinderGeometry(.016,.016,.8,10),midnight,Math.sin(t)*2.43,5.047,Math.cos(t)*2.43);
-  const light=group(cx+2.42*Math.sin(t),4.47,-32.9+2.42*Math.cos(t),t);
+  const light=group(cx+2.42*Math.sin(t),4.47,-32.9-mewExtra+2.42*Math.cos(t),t);
   light.rotateX(.57);
   box(light,0,0,0,.49,.136,.215,charcoal);
   for(const x of [-.173,-.058,.058,.173])mesh(light,new T.CylinderGeometry(.046,.046,.015,16),ice,x,-.071,0);
