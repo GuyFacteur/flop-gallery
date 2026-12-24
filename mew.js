@@ -1,7 +1,7 @@
 'use strict';
 // Repeat pairs of interior bays, leaving the entrance and arena light maps intact.
-const mewPairs=14, bayLength=3.55, mewExtra=mewPairs*2*bayLength;
-const mewBays=4+2*mewPairs;
+const mewBays=16, bayLength=3.55;
+const mewPairs=(mewBays-4)/2, mewExtra=mewPairs*2*bayLength;
 // Each entry binds a front/back scan pair to its wall and painted panel.
 const mewEntrance=[
  [-1,0,9,13,0,'Poing de Fusion','Mew V   /   113   /   2021'],
