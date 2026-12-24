@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FLOP. gallery</title>
+<meta name="description" content="Visite FLOP. gallery en 3D. Découvre Amphinobi ★, The Stolen Charkos, Pikachu Van Gogh et la galerie Mew.">
+<link rel="preload" href="light.jpg" as="image">
+<link rel="preload" href="jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="museum.css">
+</head>
+<body>
+<main id="museum">
+<canvas id="world" aria-label="FLOP. gallery en trois dimensions. Pikachu Van Gogh dans le hall, Amphinobi ★ et The Stolen Charkos dans la première salle, Mew Pokémon Rumble au bout de la galerie Mew." tabindex="0"></canvas>
+<div id="fade"></div>
+<nav id="tour" aria-label="Accès direct aux œuvres">
+<button id="tourToggle" aria-expanded="false" aria-controls="stops"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M8 5v14m8-14v14"/></svg>Exposition<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+<div id="stops" hidden>
+<button data-stop="0">Hall d’entrée<kbd>0</kbd></button>
+<button data-stop="1">Amphinobi ★<kbd>1</kbd></button>
+<button data-stop="2">The Stolen Charkos<kbd>2</kbd></button>
+<button data-stop="3">Pikachu Van Gogh<kbd>3</kbd></button>
+<button data-stop="4">Pikachu · Verso<kbd>4</kbd></button>
+<button data-stop="5">Galerie Mew<kbd>5</kbd></button>
+<button data-stop="6">Mew · Rumble<kbd>6</kbd></button>
+<button data-stop="7">Mew · Verso<kbd>7</kbd></button>
+</div>
+</nav>
+<div class="utility">
+<button id="help" class="round" aria-label="Commandes" title="Commandes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.2 2.55c-1.25.65-1.5 1-1.5 2.2M12 17v-.2"/></svg></button>
+<button id="expand" class="round" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</div>
+<span id="aim"></span>
+<section id="welcome">
+<div class="visitActions">
+<button id="inspect" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg><span>Voir les scans</span><kbd>F</kbd></button>
+<button id="enter" class="enter" disabled><svg viewBox="0 0 24 24"><rect x="5.4" y="2.2" width="13.2" height="19.6" rx="6.6"/><path d="M12 6v3.8"/></svg><span>Ouverture de la galerie…</span></button>
+</div>
+<div class="hints"><span><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> Se déplacer</span><i></i><span><svg viewBox="0 0 24 24"><path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7-10.5-7-10.5-7Z"/><circle cx="12" cy="12" r="3"/></svg>Souris pour regarder</span></div>
+<div class="touchInfo">Joystick à gauche · Glisse à droite pour regarder</div>
+</section>
+<div id="notice" role="status"></div>
+<div id="stick"><div></div></div>
+<button id="pause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg></button>
+<dialog id="guide" aria-labelledby="heading">
+<button class="round" id="close" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+<h1 id="heading">Visiter FLOP. gallery</h1>
+<p>À gauche dans le hall, fais le tour de la vitrine de Pikachu. Derrière le logo, passe entre The Stolen Charkos et Amphinobi ★ pour entrer dans la galerie Mew. La carte Pokémon Rumble t’attend tout au fond.</p>
+<dl>
+<div><dt>Hall, Amphinobi, The Stolen Charkos</dt><dd><kbd>0</kbd> <kbd>1</kbd> <kbd>2</kbd></dd></div>
+<div><dt>Pikachu Van Gogh, recto et verso</dt><dd><kbd>3</kbd> <kbd>4</kbd></dd></div>
+<div><dt>Galerie Mew, Rumble et verso</dt><dd><kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd></dd></div>
+<div><dt>Examiner une carte visée</dt><dd>Clic ou <kbd>F</kbd></dd></div>
+<div><dt>Zoom pendant la visite</dt><dd>Maintenir <kbd>E</kbd></dd></div>
+<div><dt>Avancer, reculer</dt><dd><kbd>Z</kbd> <kbd>S</kbd></dd></div>
+<div><dt>Gauche, droite</dt><dd><kbd>Q</kbd> <kbd>D</kbd></dd></div>
+<div><dt>Regarder autour de soi</dt><dd>Souris</dd></div>
+<div><dt>Marcher plus vite</dt><dd><kbd>Maj</kbd></dd></div>
+<div><dt>Libérer la souris</dt><dd><kbd>Échap</kbd></dd></div>
+</dl>
+<p>En entrant, autorise la capture de la souris pour tourner à 360° avec le viseur au centre. Si la capture échoue, appuie sur R pour réessayer ou maintiens le clic pour regarder autour de toi. Sur écran tactile, utilise le joystick et glisse à droite.</p>
+<button id="home">Revenir au point de départ</button>
+</dialog>
+<dialog id="scans" aria-labelledby="scanName" aria-describedby="scanEdition">
+<div id="lightbox">
+ <header>
+  <div><h1 id="scanName"></h1><p id="scanEdition"></p></div>
+  <span id="grade"></span>
+  <button id="leaveScan" class="round" aria-label="Fermer et revenir à la visite" title="Retour à la visite (Échap)" autofocus><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+ </header>
+ <div id="scanStage" aria-label="Images de la carte">
+  <figure><div><img draggable="false" alt=""></div><figcaption>Recto</figcaption></figure>
+  <figure><div><img draggable="false" alt=""></div><figcaption>Verso</figcaption></figure>
+ </div>
+ <footer>
+  <div class="scanTools">
+   <div id="faces" role="group" aria-label="Faces de la carte">
+    <button data-face="both" title="Recto et verso"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="1"/><rect x="14" y="4" width="8" height="16" rx="1"/></svg>Duo</button>
+    <button data-face="front">Recto</button><button data-face="back">Verso</button>
+   </div>
+   <div id="magnify" role="group" aria-label="Agrandissement">
+    <button id="minus" title="Réduire (−)" aria-label="Réduire"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="scale" title="Recentrer (0)" aria-label="Recentrer">100 %</button>
+    <button id="plus" title="Agrandir (+)" aria-label="Agrandir"><svg viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg></button>
+   </div>
+  </div>
+  <p id="scanHint"></p>
+ </footer>
+</div>
+</dialog>
+</main>
+<script src="three.min.js"></script>
+<script src="geometry.js"></script>
+<script src="lettering.js"></script>
+<script src="vitrine.js"></script>
+<script src="mew.js"></script>
+<script src="exhibition.js"></script>
+<script src="scene.js"></script>
+<script src="scans.js"></script>
+<script src="visit.js"></script>
+</body></html>
