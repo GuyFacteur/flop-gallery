@@ -1,7 +1,7 @@
 'use strict';
 // Van Gogh, The Starry Night, 1889. Public domain, MoMA / Google Art Project.
 // https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg
-const artworkFiles=['art/nuit.jpg','art/amphinobi.jpg','art/charkos-1.jpg','art/charkos-2.jpg','art/charkos-3.jpg','art/pikachu-front.jpg','art/pikachu-back.jpg','art/mew-front.jpg','art/mew-back.jpg','art/fusion-front.jpg','art/fusion-back.jpg','art/zenith-front.jpg','art/zenith-back.jpg','art/duo.png','art/jp151-front.jpg','art/jp151-back.jpg','art/svp053-front.jpg','art/svp053-back.jpg','art/upc205-front.jpg','art/upc205-back.jpg','art/fr205-front.jpg','art/fr205-back.jpg','art/quatuor.png','art/holo-front.jpg','art/holo-back.jpg','art/shiny-front.jpg','art/shiny-back.jpg','art/celebrations.png'];
+const artworkFiles=['art/nuit.jpg','art/amphinobi.jpg','art/charkos-1.jpg','art/charkos-2.jpg','art/charkos-3.jpg','art/pikachu-front.jpg','art/pikachu-back.jpg','art/mew-front.jpg','art/mew-back.jpg','art/fusion-front.jpg','art/fusion-back.jpg','art/zenith-front.jpg','art/zenith-back.jpg','art/duo.png','art/jp151-front.jpg','art/jp151-back.jpg','art/svp053-front.jpg','art/svp053-back.jpg','art/upc205-front.jpg','art/upc205-back.jpg','art/fr205-front.jpg','art/fr205-back.jpg','art/quatuor.png','art/holo-front.jpg','art/holo-back.jpg','art/shiny-front.jpg','art/shiny-back.jpg','art/celebrations.png','art/movie-front.jpg','art/movie-back.jpg','art/brillant-front.jpg','art/brillant-back.jpg','art/celeste.png'];
 async function hangExhibition(T,scene,renderer){
  const loader=new T.TextureLoader();
  const textures=await Promise.all(artworkFiles.map(url=>loader.loadAsync(url)));
