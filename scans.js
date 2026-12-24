@@ -8,6 +8,10 @@ const scanViewer=(()=>{
   1:{title:'Amphinobi ★',info:'Détail de l’œuvre',crop:[964,820,198,281]},
   2:charkos,3:charkos,
   5:{title:'Pikachu',info:'Grey Felt Hat · 2023 · SVP 085',grade:'PSA 9'},
+  14:{title:'Mew ex',info:'151 · Japon · 2023 · 151/165',grade:'PSA 10'},
+  16:{title:'Mew ex',info:'Promo 151 · FR · 2023 · SVP 053',grade:'PSA 8'},
+  18:{title:'Mew ex',info:'Ultra-Premium · EN · 2023 · 205/165',grade:'PSA 9'},
+  20:{title:'Mew ex',info:'Hyper Rare · FR · 2023 · 205/165',grade:'PSA 9'},
   9:{title:'Mew V',info:'Poing de Fusion · 2021 · 113/264',grade:'PSA 9'},
   11:{title:'Mew V',info:'Zénith Suprême · 2023 · 060/159',grade:'PSA 9'},
   7:{title:'Mew',info:'Pokémon Rumble · 2009 · 10/16',grade:'PSA 8'}

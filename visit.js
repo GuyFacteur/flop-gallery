@@ -6,7 +6,7 @@ const radius=.32,blocks=[...mewEntrance.map(({x,z})=>[x-.335,x+.335,z-.335,z+.33
 const pos={x:0,y:1.62,z:8.5},velocity={x:0,z:0},joystick={x:0,z:0},keys=new Set();
 let hall,yaw=0,pitch=0,running=false,visited=false,drag=null,thumb=null,last=0,dirty=true,timer;
 let mode='paused',attempt=0,zoom=1,zoomTarget=1,stopIndex=0;
-const views=['#hall','#amphinobi','#charkos','#pikachu','#verso','#mew','#rumble','#mew-verso','#mew-centre','#fusion','#zenith'];
+const views=['#hall','#amphinobi','#charkos','#pikachu','#verso','#mew','#rumble','#mew-verso','#mew-centre','#fusion','#zenith','#jp151','#svp053','#upc205','#fr205'];
 const linkedView=()=>Math.max(0,views.indexOf(location.hash.toLowerCase()));
 const stops=byId('stops'),tourToggle=byId('tourToggle');
 const inspect=byId('inspect'),scans=byId('scans');
@@ -64,7 +64,7 @@ function reset(index=0){
   pos.x=-9.08;pos.z=5.55;yaw=-Math.PI/2;pitch=0;
  }else if(index===5){
   pos.x=-3.3;pos.z=portrait?-12.3:-12.85;yaw=0;pitch=.03;
- }else if(index===9||index===10){
+ }else if(index>=9&&index<9+mewEntrance.length){
   const {x,z,sign}=mewEntrance[index-9];
   pos.x=x-sign*(portrait?1.67:2.05);pos.z=z;
   yaw=-sign*Math.PI/2;pitch=.073;

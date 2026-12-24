@@ -1,7 +1,7 @@
 'use strict';
 // Van Gogh, The Starry Night, 1889. Public domain, MoMA / Google Art Project.
 // https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg
-const artworkFiles=['art/nuit.jpg','art/amphinobi.jpg','art/charkos-1.jpg','art/charkos-2.jpg','art/charkos-3.jpg','art/pikachu-front.jpg','art/pikachu-back.jpg','art/mew-front.jpg','art/mew-back.jpg','art/fusion-front.jpg','art/fusion-back.jpg','art/zenith-front.jpg','art/zenith-back.jpg','art/duo.png'];
+const artworkFiles=['art/nuit.jpg','art/amphinobi.jpg','art/charkos-1.jpg','art/charkos-2.jpg','art/charkos-3.jpg','art/pikachu-front.jpg','art/pikachu-back.jpg','art/mew-front.jpg','art/mew-back.jpg','art/fusion-front.jpg','art/fusion-back.jpg','art/zenith-front.jpg','art/zenith-back.jpg','art/duo.png','art/jp151-front.jpg','art/jp151-back.jpg','art/svp053-front.jpg','art/svp053-back.jpg','art/upc205-front.jpg','art/upc205-back.jpg','art/fr205-front.jpg','art/fr205-back.jpg','art/quatuor.png'];
 async function hangExhibition(T,scene,renderer){
  const loader=new T.TextureLoader();
  const textures=await Promise.all(artworkFiles.map(url=>loader.loadAsync(url)));
@@ -131,15 +131,16 @@ async function hangExhibition(T,scene,renderer){
  plaque(wall,1.47,.97,'La Nuit étoilée','Van Gogh   /   1889   /   Détail');
  const podium=group(-8.15,0,5.55,Math.PI/2);
  displayCase({T,mesh,flat,ink,scene,podium,textures,aniso});
- // Two facing installations. Each portrait uses one half of the same painted diptych.
- const art=textures[13].image, half=art.width/2;
- for(const {x,z,sign,front} of mewEntrance){
+ for(const {x,z,sign,front,file,tile,title,caption} of mewEntrance){
   const angle=-sign*Math.PI/2;
   const panel=group(-3.3+sign*3.8,.59,z,angle);
-  const left=sign<0;
-  picture({parent:panel,x:0,y:1.69,w:1.94/frameScale,file:13,
-   rect:[(left?0:half)+8,0,half-16,art.height]});
-  plaque(panel,left?1.31:-1.31,.91,left?'Poing de Fusion':'Zénith Suprême',left?'Mew V   /   113   /   2021':'Mew V   /   060   /   2023');
+  const art=textures[file].image, w=art.width/2,h=art.height/(file===13?1:2);
+  const pad=file===13?0:6;
+  const width=file===13?w-16:(h-2*pad)*.735;
+  const center=tile===3?.425:.5;
+  picture({parent:panel,x:0,y:1.69,w:1.94/frameScale,file,
+   rect:[(tile%2+center)*w-width/2,Math.floor(tile/2)*h+pad,width,h-2*pad]});
+  plaque(panel,-sign*1.31,.91,title,caption);
   displayCase({T,mesh,flat,ink,scene,podium:group(x,0,z,angle),textures,aniso,front});
  }
  mewGallery({T,scene,mesh,group,flat,ink,textures,aniso});

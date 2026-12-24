@@ -2,8 +2,16 @@
 // Repeat pairs of interior bays, leaving the entrance and arena light maps intact.
 const mewPairs=14, bayLength=3.55, mewExtra=mewPairs*2*bayLength;
 const mewBays=4+2*mewPairs;
-const mewEntrance=[-1,1].map(sign=>({
- sign,x:-3.3+sign*2.15,z:-16.395,front:sign<0?9:11
+// Each entry binds a front/back scan pair to its wall and painted panel.
+const mewEntrance=[
+ [-1,0,9,13,0,'Poing de Fusion','Mew V   /   113   /   2021'],
+ [ 1,0,11,13,1,'Zénith Suprême','Mew V   /   060   /   2023'],
+ [-1,1,14,22,0,'151 · Japon','Mew ex   /   151   /   2023'],
+ [-1,2,16,22,1,'Promo 151','Mew ex   /   053   /   2023'],
+ [ 1,1,18,22,2,'Ultra-Premium','Mew ex   /   205 EN   /   2023'],
+ [ 1,2,20,22,3,'Hyper Rare','Mew ex   /   205 FR   /   2023']
+].map(([sign,bay,front,file,tile,title,caption])=>({
+ sign,x:-3.3+sign*2.15,z:-16.395-bay*bayLength,front,file,tile,title,caption
 }));
 function* gallerySurfaces(){
  const start=-18.17,end=start-2*bayLength;
