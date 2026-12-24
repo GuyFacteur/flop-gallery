@@ -1,5 +1,7 @@
 # FLOP. gallery
 
+[Entrer dans la galerie](https://guyfacteur.github.io/flop-gallery/) · [Voir Pikachu](https://guyfacteur.github.io/flop-gallery/#pikachu) · [Voir Mew Rumble](https://guyfacteur.github.io/flop-gallery/#rumble)
+
 Une galerie 3D de cartes Pokémon à parcourir sur ordinateur ou sur mobile. Le hall accueille Pikachu au chapeau de feutre gris. La première salle expose Amphinobi ★ et le triptyque *The Stolen Charkos*. Au bout de la galerie Mew, la dernière vitrine présente Mew Pokémon Rumble.
 
 ## Visite
