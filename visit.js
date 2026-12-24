@@ -6,7 +6,7 @@ const radius=.32,blocks=[...mewEntrance.map(({x,z})=>[x-.335,x+.335,z-.335,z+.33
 const pos={x:0,y:1.62,z:8.5},velocity={x:0,z:0},joystick={x:0,z:0},keys=new Set();
 let hall,yaw=0,pitch=0,running=false,visited=false,drag=null,thumb=null,last=0,dirty=true,timer;
 let mode='paused',attempt=0,zoom=1,zoomTarget=1,stopIndex=0;
-const views=['#hall','#amphinobi','#charkos','#pikachu','#verso','#mew','#rumble','#mew-verso','#mew-centre','#fusion','#zenith','#jp151','#svp053','#upc205','#fr205'];
+const views=['#hall','#amphinobi','#charkos','#pikachu','#verso','#mew','#rumble','#mew-verso','#mew-centre','#fusion','#zenith','#jp151','#svp053','#upc205','#fr205','#holo','#shiny'];
 const linkedView=()=>Math.max(0,views.indexOf(location.hash.toLowerCase()));
 const stops=byId('stops'),tourToggle=byId('tourToggle');
 const inspect=byId('inspect'),scans=byId('scans');

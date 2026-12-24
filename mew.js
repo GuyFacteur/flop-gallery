@@ -9,7 +9,9 @@ const mewEntrance=[
  [-1,1,14,22,0,'151 · Japon','Mew ex   /   151   /   2023'],
  [-1,2,16,22,1,'Promo 151','Mew ex   /   053   /   2023'],
  [ 1,1,18,22,2,'Ultra-Premium','Mew ex   /   205 EN   /   2023'],
- [ 1,2,20,22,3,'Hyper Rare','Mew ex   /   205 FR   /   2023']
+ [ 1,2,20,22,3,'Hyper Rare','Mew ex   /   205 FR   /   2023'],
+ [-1,3,23,27,0,'Célébrations','Mew ex   /   088   /   2021'],
+ [ 1,3,25,27,1,'Célébrations','Mew   /   025   /   2021']
 ].map(([sign,bay,front,file,tile,title,caption])=>({
  sign,x:-3.3+sign*2.15,z:-16.395-bay*bayLength,front,file,tile,title,caption
 }));

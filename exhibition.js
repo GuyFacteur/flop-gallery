@@ -1,7 +1,7 @@
 'use strict';
 // Van Gogh, The Starry Night, 1889. Public domain, MoMA / Google Art Project.
 // https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg
-const artworkFiles=['art/nuit.jpg','art/amphinobi.jpg','art/charkos-1.jpg','art/charkos-2.jpg','art/charkos-3.jpg','art/pikachu-front.jpg','art/pikachu-back.jpg','art/mew-front.jpg','art/mew-back.jpg','art/fusion-front.jpg','art/fusion-back.jpg','art/zenith-front.jpg','art/zenith-back.jpg','art/duo.png','art/jp151-front.jpg','art/jp151-back.jpg','art/svp053-front.jpg','art/svp053-back.jpg','art/upc205-front.jpg','art/upc205-back.jpg','art/fr205-front.jpg','art/fr205-back.jpg','art/quatuor.png'];
+const artworkFiles=['art/nuit.jpg','art/amphinobi.jpg','art/charkos-1.jpg','art/charkos-2.jpg','art/charkos-3.jpg','art/pikachu-front.jpg','art/pikachu-back.jpg','art/mew-front.jpg','art/mew-back.jpg','art/fusion-front.jpg','art/fusion-back.jpg','art/zenith-front.jpg','art/zenith-back.jpg','art/duo.png','art/jp151-front.jpg','art/jp151-back.jpg','art/svp053-front.jpg','art/svp053-back.jpg','art/upc205-front.jpg','art/upc205-back.jpg','art/fr205-front.jpg','art/fr205-back.jpg','art/quatuor.png','art/holo-front.jpg','art/holo-back.jpg','art/shiny-front.jpg','art/shiny-back.jpg','art/celebrations.png'];
 async function hangExhibition(T,scene,renderer){
  const loader=new T.TextureLoader();
  const textures=await Promise.all(artworkFiles.map(url=>loader.loadAsync(url)));
@@ -134,9 +134,9 @@ async function hangExhibition(T,scene,renderer){
  for(const {x,z,sign,front,file,tile,title,caption} of mewEntrance){
   const angle=-sign*Math.PI/2;
   const panel=group(-3.3+sign*3.8,.59,z,angle);
-  const art=textures[file].image, w=art.width/2,h=art.height/(file===13?1:2);
-  const pad=file===13?0:6;
-  const width=file===13?w-16:(h-2*pad)*.735;
+  const art=textures[file].image, w=art.width/2,h=art.height/(file!==22?1:2);
+  const pad=file!==22?0:6;
+  const width=file!==22?w-16:(h-2*pad)*.735;
   const center=tile===3?.425:.5;
   picture({parent:panel,x:0,y:1.69,w:1.94/frameScale,file,
    rect:[(tile%2+center)*w-width/2,Math.floor(tile/2)*h+pad,width,h-2*pad]});

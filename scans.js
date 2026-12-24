@@ -5,6 +5,8 @@ const scanViewer=(()=>{
  const panels=[...stage.querySelectorAll('figure')],buttons=[...faces.querySelectorAll('button')];
  const charkos={title:'The Stolen Charkos',info:'Charkos GL · Détail du triptyque',crop:[895,798,254,421]};
  const entries={
+  23:{title:'Mew ex',info:'Célébrations · FR · 2021 · 88/92',grade:'PSA 9'},
+  25:{title:'Mew chromatique',info:'Célébrations · FR · 2021 · 025/025',grade:'PSA 9'},
   1:{title:'Amphinobi ★',info:'Détail de l’œuvre',crop:[964,820,198,281]},
   2:charkos,3:charkos,
   5:{title:'Pikachu',info:'Grey Felt Hat · 2023 · SVP 085',grade:'PSA 9'},
