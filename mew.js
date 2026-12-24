@@ -17,13 +17,15 @@ const mewEntrance=[
 ].map(([sign,bay,front,file,tile,title,caption])=>({
  sign,x:-3.3+sign*2.15,z:-16.395-bay*bayLength,front,file,tile,title,caption
 }));
+const finalists=[-1,1].map(sign=>({sign,x:-3.3+sign*2.08,z:-30.65-mewExtra,front:sign<0?33:35}));
+const cases=[...mewEntrance,...finalists];
 function* gallerySurfaces(){
  const start=-18.17,end=start-2*bayLength;
  for(const [kind,v,uv] of surfaces){
   const depths=v.map(p=>p[2]),near=Math.max(...depths),far=Math.min(...depths);
   // Reuse the white plinth and the shading baked into its five faces.
   if(kind==='porcelain'&&near>0){
-   for(const {x,z,sign} of mewEntrance)
+   for(const {x,z,sign} of cases)
     yield [kind,v.map(([a,b,c])=>[x-sign*(a+8.15),b,z-sign*(c-5.55)]),uv];
   }
   if(far>=start+.1){yield [kind,v,uv];continue}
@@ -61,7 +63,7 @@ function mewGallery(ctx){
  const slab=group(cx,0,-32.90-mewExtra);
  displayCase({...ctx,podium:slab,front:7});
  // Use the print coordinates from the supplied Mew card for both cut-outs.
- function motif(parent,outline,width,x,y,z,depth){
+ function motif(parent,outline,width,x,y,z,depth,file=7){
   let p=outline.map(([u,v])=>new T.Vector2(u,-v));
   const bounds=new T.Box2().setFromPoints(p),mid=bounds.getCenter(new T.Vector2()),k=width/(bounds.max.x-bounds.min.x);
   const shape=new T.Shape(p.map(v=>v.clone().sub(mid).multiplyScalar(k)));
@@ -71,9 +73,9 @@ function mewGallery(ctx){
   const face=new T.ShapeGeometry(shape),attr=face.attributes;
   for(let i=0;i<attr.position.count;i++){
    const u=attr.position.getX(i)/k+mid.x,v=attr.position.getY(i)/k+mid.y;
-   attr.uv.setXY(i,u/761,1+v/1280);
+   attr.uv.setXY(i,u/textures[file].image.width,1+v/textures[file].image.height);
   }
-  mesh(parent,face,new T.MeshBasicMaterial({map:textures[7]}),x,y,z+.0045);
+  mesh(parent,face,new T.MeshBasicMaterial({map:textures[file]}),x,y,z+.0045);
  }
  const mew=[[241,522],[273,520],[293,541],[340,576],[339,569],[366,519],[373,496],[400,508],[418,507],[438,514],[467,509],[468,535],[472,546],[478,592],[473,605],[437,622],[416,624],[440,664],[409,665],[391,685],[407,700],[399,712],[394,711],[370,684],[352,678],[344,696],[329,690],[340,672],[333,664],[339,647],[271,620],[273,616],[353,599],[289,548],[269,552]];
  const logo=[[433,706],[444,697],[461,689],[477,688],[490,694],[497,690],[522,683],[531,688],[549,672],[561,688],[591,687],[594,699],[601,692],[646,700],[627,756],[647,759],[644,784],[664,784],[658,790],[665,793],[660,796],[672,801],[616,813],[615,804],[593,805],[591,809],[543,815],[543,824],[532,817],[527,825],[519,817],[507,831],[508,804],[491,806],[478,820],[466,809],[444,811],[441,793],[449,792],[447,778],[419,775],[429,768],[423,765],[430,762],[420,755],[458,754],[448,729],[444,729]];
@@ -231,12 +233,49 @@ function mewGallery(ctx){
    for(const h of [1.32,1.51])mesh(post,new T.CylinderGeometry(.099,.099,.056,8),midnight,0,h,0);
   }
   box(scene,cx+s*3.61,2.25,-30.60-mewExtra,.14,4.50,3.25,midnight);
-  box(scene,cx+s*3.53,1.075,-30.60-mewExtra,.025,.135,3.25,red);
-  box(scene,cx+s*3.53,1.195,-30.60-mewExtra,.025,.079,3.25,white);
-  box(scene,cx+s*3.53,4.14,-30.60-mewExtra,.025,.033,3.25,ice);
-  const panel=group(cx+s*3.519,0,-30.75-mewExtra,-s*PI/2);
-  sign(panel,2.65,1.21,0,2.61,.008,[['M E W',.41,.63,'800','#fff4fa'],['1 0   /   1 6      +      2 0 0 9',.86,.096,'650','#ec9fc3']]);
+  const {x,z,front}=finalists[s<0?0:1],left=s<0;
+  displayCase({...ctx,podium:group(x,0,z,-s*PI/2),front});
+  const panel=group(cx+s*3.514,0,z,-s*PI/2);
+  const mural=new T.PlaneGeometry(3.13,4.23),uv=mural.attributes.uv;
+  for(let i=0;i<uv.count;i++)uv.setX(i,(left?.004:.504)+uv.getX(i)*.492);
+  mesh(panel,mural,new T.MeshBasicMaterial({map:textures[37]}),0,2.32,.006);
+  const accent=left?ice:pink;
+  for(const k of [-1,1])box(panel,k*1.578,2.32,.028,.022,4.25,.04,accent);
+  box(panel,0,.2,.03,3.16,.024,.05,accent);
+  // Raised cut-outs use the print itself as a texture, keeping the scan viewer independent.
+  const tube=(points,r,m)=>mesh(panel,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(([a,b])=>new T.Vector3(a,b,.083))),64,r,10,false),m);
+  if(left){
+   mesh(panel,new T.TorusGeometry(1.075,.019,12,120),white,0,3.19,.079);
+   const bubble=mesh(panel,new T.SphereGeometry(1.065,48,32),new T.MeshBasicMaterial({color:ink(0xbfffff),transparent:true,opacity:.14,depthWrite:false}),0,3.19,.064);
+   bubble.scale.z=.21;
+   motif(panel,[[186,646],[196,634],[211,627],[227,627],[243,634],[268,658],[308,685],[330,700],[350,725],[370,733],[393,728],[409,712],[416,691],[392,682],[377,662],[365,630],[356,613],[329,621],[303,615],[282,595],[278,577],[286,547],[287,532],[298,519],[326,517],[347,502],[372,482],[386,484],[404,500],[427,505],[442,520],[444,536],[431,564],[404,589],[440,608],[463,631],[475,614],[492,617],[506,633],[513,666],[504,679],[487,680],[481,696],[463,705],[427,698],[418,720],[399,740],[379,748],[352,745],[321,717],[293,696],[258,672],[226,658],[190,650]],1.54,-.055,3.19,.19,.076,33);
+   // Satellites in the meadow
+   motif(panel,[[581,880],[589,864],[602,854],[607,839],[622,842],[635,834],[634,848],[649,855],[644,871],[630,875],[620,895],[628,903],[619,910],[609,901],[591,897],[581,899]],.36,1.04,1.47,.135,.06,33);
+   motif(panel,[[427,779],[434,767],[443,753],[458,750],[468,758],[472,774],[481,782]],.3,-1.06,1.71,.13,.06,33);
+  }else{
+   // A second relief layer keeps the surrounding parade in register with Mew.
+   const parade=Array.from({length:96},(_,i)=>[368+264*Math.cos(i*PI/48),648+163*Math.sin(i*PI/48)]);
+   const rim=mesh(panel,new T.TorusGeometry(1,.018,8,96),pink,0,3.12,.117);
+   rim.scale.set(1.42,.88,1);
+   motif(panel,parade,2.82,0,3.12,.111,.066,35);
+   tube([[-1.38,2.68],[-1.12,2.28],[-.34,2.1],[.74,2.23],[1.31,2.63]],.017,pink);
+   motif(panel,[[270,638],[275,610],[285,585],[314,573],[353,567],[392,552],[390,590],[402,614],[398,640],[376,677],[368,685],[391,703],[389,730],[378,744],[393,768],[415,780],[425,765],[466,789],[451,802],[406,809],[374,796],[345,780],[320,750],[321,711],[302,692],[279,675]],1.048,0,2.946,.174,.059,35);
+  }
+  for(let j=0;j<20;j++){
+   const a=j*2.4,r=1.15+.30*((j*17)%11)/10;
+   const u=Math.cos(a)*r,v=3.12+Math.sin(a)*r*.82;
+   if(left){
+    const orb=mesh(panel,new T.TorusGeometry(.025+.049*(j%4)/3,.006,6,26),white,u,v,.09+.04*(j%5));
+    orb.rotation.y=.22*Math.sin(j);
+   }else{
+    const chip=box(panel,u,v,.11+.045*(j%5),.045,.116,.018,[red,white,pink,ice,yellow][j%5]);
+    chip.rotation.set(j*.47,j*.29,a);
+   }
+  }
+  const label=group(x-s*.337,0,z,-s*PI/2);
+  sign(label,.48,.145,0,1.085,.001,[[left?'MEW ex':'MEW V',.29,.44,'800','#222132'],[left?'232 / 091    ·    2024':'251 / 264    ·    2021',.79,.235,'650','#4a4758']]);
  }
+
  motif(arena,logo,2.18,0,3.085,-3.269,.091);
  const ring=(r,y,w,m)=>{const a=mesh(slab,new T.TorusGeometry(r,w,10,144),m,0,y,0);a.rotation.x=PI/2;return a};
  ring(2.43,4.62,.105,midnight);ring(2.43,4.522,.029,white);

@@ -5,6 +5,8 @@ const scanViewer=(()=>{
  const panels=[...stage.querySelectorAll('figure')],buttons=[...faces.querySelectorAll('button')];
  const charkos={title:'The Stolen Charkos',info:'Charkos GL · Détail du triptyque',crop:[895,798,254,421]};
  const entries={
+  33:{title:'Mew ex',info:'Destinées de Paldea · FR · 2024 · 232/091',grade:'PSA 9'},
+  35:{title:'Mew V',info:'Poing de Fusion · FR · 2021 · 251/264',grade:'PSA 9'},
   28:{title:'Mew',info:'Promo 10e film · Japon · 2007 · Holo',grade:'PSA 9'},
   30:{title:'Mew Brillant',info:'Légendes Brillantes · FR · 2017 · 40/73',grade:'PSA 9'},
   23:{title:'Mew ex',info:'Célébrations · FR · 2021 · 88/92',grade:'PSA 9'},

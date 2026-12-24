@@ -76,6 +76,12 @@ async function buildHall(canvas) {
       white=max(white,(1.-smoothstep(.054,.065,abs(local.y)))*smoothstep(.99,1.,r)*(1.-smoothstep(2.24,2.25,r)));
       white=max(white,1.-smoothstep(.018,.026,abs(r-1.0)));
       col=mix(col,vec3(.86,.88,.94),white*.86);
+      vec2 wing=vec2(abs(local.x)-2.08,local.y-2.25);
+      float halo=length(wing);
+      vec3 accent=local.x<0.?vec3(.39,.94,1.):vec3(1.,.51,.71);
+      col+=accent*.23*exp(-1.85*halo*halo);
+      col=mix(col,accent,1.-smoothstep(.007,.015,abs(halo-.72)));
+      col*=.55+.45*smoothstep(.0,.18,length(max(abs(wing)-.335,0.)));
       float seam=abs(r-2.52);
       col=mix(col,vec3(.93,.08,.19),1.-smoothstep(.069,.08,seam));
       col+=vec3(.16,.01,.042)*exp(-9.*seam);
@@ -115,6 +121,7 @@ async function buildHall(canvas) {
        vec2 q=p.z< -14.?abs(p.zx+vec2(${(32.9+mewExtra).toFixed(3)},3.3)):abs(p.xz-vec2(-8.15,5.55));
        col*=.88+.12*smoothstep(.0,.015,.335-max(q.x,q.y));
        if(p.z< -14.&&p.z> ${(mewEntrance.at(-1).z-bayLength/2).toFixed(3)})q=abs(vec2(abs(p.x+3.3)-2.15,plinthZ(p.z)));
+       if(p.z< -${(29.6+mewExtra).toFixed(3)} && p.z> -${(31.7+mewExtra).toFixed(3)})q=abs(vec2(abs(p.x+3.3)-2.08,p.z+${(30.65+mewExtra).toFixed(3)}));
        vec2 foot=max(abs(q-vec2(.0,.084))-vec2(.035,.015),vec2(0.));
        col*=.76+.24*smoothstep(.0,.019,length(foot));
      }

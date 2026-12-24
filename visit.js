@@ -1,12 +1,12 @@
 'use strict';
 const byId=id=>document.getElementById(id);
 const canvas=byId('world'),museum=byId('museum'),btn=byId('enter'),help=byId('guide'),stick=byId('stick');
-const radius=.32,blocks=[...mewEntrance.map(({x,z})=>[x-.335,x+.335,z-.335,z+.335]),[-6.55,1.3,-2.62,-1.92],[4.2,8.5,1.49,2.31],[-8.485,-7.815,5.215,5.885],
+const radius=.32,blocks=[...cases.map(({x,z})=>[x-.335,x+.335,z-.335,z+.335]),[-6.55,1.3,-2.62,-1.92],[4.2,8.5,1.49,2.31],[-8.485,-7.815,5.215,5.885],
  [-10,-5,-14.32,-14],[-1.6,10,-14.32,-14],[-3.635,-2.965,-33.235-mewExtra,-32.565-mewExtra]];
 const pos={x:0,y:1.62,z:8.5},velocity={x:0,z:0},joystick={x:0,z:0},keys=new Set();
 let hall,yaw=0,pitch=0,running=false,visited=false,drag=null,thumb=null,last=0,dirty=true,timer;
 let mode='paused',attempt=0,zoom=1,zoomTarget=1,stopIndex=0;
-const views=['#hall','#amphinobi','#charkos','#pikachu','#verso','#mew','#rumble','#mew-verso','#mew-centre','#fusion','#zenith','#jp151','#svp053','#upc205','#fr205','#holo','#shiny','#movie','#brillant'];
+const views=['#hall','#amphinobi','#charkos','#pikachu','#verso','#mew','#rumble','#mew-verso','#mew-centre','#fusion','#zenith','#jp151','#svp053','#upc205','#fr205','#holo','#shiny','#movie','#brillant','#bubble','#alt251','#finale'];
 const linkedView=()=>Math.max(0,views.indexOf(location.hash.toLowerCase()));
 const stops=byId('stops'),tourToggle=byId('tourToggle');
 const inspect=byId('inspect'),scans=byId('scans');
@@ -64,10 +64,12 @@ function reset(index=0){
   pos.x=-9.08;pos.z=5.55;yaw=-Math.PI/2;pitch=0;
  }else if(index===5){
   pos.x=-3.3;pos.z=portrait?-12.3:-12.85;yaw=0;pitch=.03;
- }else if(index>=9&&index<9+mewEntrance.length){
-  const {x,z,sign}=mewEntrance[index-9];
+ }else if(index>=9&&index<9+cases.length){
+  const {x,z,sign}=cases[index-9];
   pos.x=x-sign*(portrait?1.67:2.05);pos.z=z;
-  yaw=-sign*Math.PI/2;pitch=.073;
+  yaw=-sign*Math.PI/2;pitch=index>=19?.018:.073;
+ }else if(index===21){
+  pos.x=-3.3;pos.z=(portrait?-22.3:-25.55)-mewExtra;yaw=0;pitch=.092;
  }else if(index===8){
   pos.x=-3.3;pos.z=-14.62-mewBays*bayLength/2;yaw=0;pitch=.03;
  }else if(index===6){
@@ -196,6 +198,7 @@ function move(dx,dz){
  pos.x=clamp(pos.x,-10+radius,10-radius);pos.z=clamp(pos.z,-36+radius-mewExtra,12-radius);
  if(pos.z<-14.16){
   pos.x=clamp(pos.x,-6.94+radius,.34-radius);
+  if(pos.z< -28.9-mewExtra)pos.x=clamp(pos.x,-6.7+radius,.1-radius);
   if(pos.z< -32.15-mewExtra){
    const X=pos.x+3.3,Z=pos.z+32.15+mewExtra,len=Math.hypot(X,Z),limit=3.40-radius;
    if(len>limit){pos.x=-3.3+X*limit/len;pos.z=-32.15-mewExtra+Z*limit/len}
