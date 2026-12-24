@@ -21,7 +21,7 @@ async function childhood(T,scene,walls){
  const tube=(x,y,z,r,h,k,b=1,top=r)=>add(new T.CylinderGeometry(top,r,h,36),x,y,z,k,b);
  const plane=(x,y,z,w,h,...args)=>add(new T.PlaneGeometry(w,h),x,y,z,...args);
  const ball=(x,y,z,r,k,b=1)=>add(new T.SphereGeometry(r,20,12),x,y,z,k,b);
- // k: walnut, wallpaper, rug, print, brass, warm glass, dark stain, felt, worn boards, dusty top, green enamel.
+ // k: walnut, plaster, rug, unused, brass, warm glass, dark stain, felt, worn boards, dusty top, charcoal enamel.
  const angle=Math.asin(.91/3.45),end=Math.acos(-1.25/3.45);
  for(const s of [-1,1]){
   for(let i=0;i<32;i++){
@@ -85,7 +85,7 @@ async function childhood(T,scene,walls){
    box(x,2.99,-.95,1.065,.105,.515,0,1.2);
    box(x,.091,-.963,1.065,.133,.512,0,.7);
   }
-  // Old wall lamps flanking the summer print.
+  // Wall lamps above the drawers.
   const x=s*.772;
   box(x,1.98,-1.18,.10,.34,.087,4,.75);
   tube(x,2.04,-1.023,.095,.235,5,.98,.061);
@@ -95,10 +95,6 @@ async function childhood(T,scene,walls){
  box(0,.48,-.948,1.90,.92,.534,6);
  box(0,.98,-.916,1.94,.082,.64,0,1.34);
  for(const x of [-.6,0,.6])for(const y of [.23,.52,.81])drawer(x,y,-.666,.572,.257);
- box(0,1.948,-1.19,1.29,1.29,.082,0,1.29);
- box(0,1.948,-1.142,1.224,1.224,.022,4);
- box(0,1.948,-1.126,1.194,1.194,.018,5,.71);
- plane(0,1.948,-1.115,1.09,1.09,3);
  // Shallow display for ungraded cards.
  box(0,1.041,-.918,1.49,.045,.46,0,.9);
  box(0,1.069,-.918,1.427,.013,.391,7);
@@ -141,6 +137,11 @@ async function childhood(T,scene,walls){
    vec3 tex(vec2 a,vec2 cell){return texture2D(atlas,cell*.5+.005+.49*a).rgb;}
    float sq(vec3 v){return dot(v,v);}
    float dust(vec2 a){vec3 t=fract(vec3(a.xyx)*.1031);t+=dot(t,t.yzx+33.33);return fract((t.x+t.y)*t.z);}
+   float plaster(vec2 a){
+    vec2 i=floor(a),t=fract(a);t=t*t*(3.-2.*t);
+    return mix(mix(dust(i),dust(i+vec2(1.,0.)),t.x),
+               mix(dust(i+vec2(0.,1.)),dust(i+vec2(1.)),t.x),t.y)-.5;
+   }
    void main(){
     vec3 q=vec3(abs(p.x),p.y,p.z),N=abs(n);
     float lamp=sq(q-vec3(.772,2.035,-1.02));
@@ -155,13 +156,16 @@ async function childhood(T,scene,walls){
     vec3 col=oak;
     if(k>.5&&k<1.5){
      float u=p.z< -1.222?p.x:3.45*atan(p.x,p.z);
-     col=tex(fract(vec2(u,p.y)/1.92),vec2(0));
-     light*=1.28;
+     vec2 wall=vec2(u,p.y);
+     col=vec3(.82,.795,.755)+.04*plaster(wall*3.)+.026*plaster(wall*31.)+.036*plaster(wall*286.);
+     float edge=min(p.y-.85,3.10-p.y);
+     if(p.z< -1.222)edge=min(p.y-1.,min(.94-q.x,3.16-p.y));
+     light=vec3(.74,.705,.675)*(1.-.24*exp(-9.*max(0.,edge)))+
+           vec3(.32,.23,.145)*exp(-2.2*lamp)+vec3(.095,.076,.058)*spot;
     }else if(k>1.5&&k<2.5)col=tex(st,vec2(1));
-    else if(k>2.5&&k<3.5){col=tex(st,vec2(1,0));light=vec3(.94,.89,.82);}
     else if(k>4.5&&k<5.5){col=vec3(1.,.84,.54);light=vec3(1.35,1.06,1.01);}
     else if(k>5.5&&k<6.5)col=oak*.36+vec3(.04,.023,.02);
-    else if(k>6.5&&k<7.5)col=vec3(.085,.20,.175)+.043*dust(floor(board*480.));
+    else if(k>6.5&&k<7.5)col=vec3(.158,.141,.129)+.043*dust(floor(board*480.));
     else if(k>7.5&&k<8.5){
      float plank=floor(p.x*6.);
      col=tex(fract(vec2(p.z*.27+plank*.33,p.x*.75)),vec2(0,1))*(.62+.23*dust(vec2(plank)));
@@ -169,9 +173,9 @@ async function childhood(T,scene,walls){
     }else if(k>8.5&&k<9.5){
      float ash=dust(floor(p.xz*410.));
      col=mix(oak,vec3(.85,.76,.62),.13+.28*ash+.15*smoothstep(.83,1.12,-p.z));
-    }else if(k>9.5)col=vec3(.058,.29,.208)*(.85+.36*sin(n.x*3.));
+    }else if(k>9.5)col=vec3(.132,.126,.124)*(.85+.36*sin(n.x*3.));
     if(k>3.5&&k<4.5)col=vec3(.62,.425,.24)*(.94+.33*n.y+.16*cos(p.x*82.));
-    if(p.z<-.735&&q.x>.952&&p.y>.69&&p.y<2.94){
+    if((k<.5||k>1.5)&&p.z<-.735&&q.x>.952&&p.y>.69&&p.y<2.94){
      float t=fract((p.y-.67)/.448);
      float edge=abs(fract((q.x-.9275)/1.065)-.5);
      light*=mix(.63,1.,smoothstep(.01,.27,p.z+1.153))*(1.-.56*smoothstep(.52,.96,t))*(1.-.47*smoothstep(.33,.51,edge));
