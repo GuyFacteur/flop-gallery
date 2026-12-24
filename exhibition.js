@@ -92,7 +92,7 @@ async function hangExhibition(T,scene,renderer){
      gl_FragColor=vec4(mix(col,vec3(1.,.959,.89),glare),1.);
     }`
   });
-  const image=mesh(a,surface,print,0,0,.083);
+  const image=mesh(a,surface,print,0,0,.101);
   // Only the panels with a visible card have a detail view.
   if((file===1&&x===0)||file===2||file===3)image.userData.inspect={front:file,paired:false};
  }
@@ -141,6 +141,15 @@ async function hangExhibition(T,scene,renderer){
   picture({parent:panel,x:0,y:1.69,w:1.94/frameScale,file,
    rect:[(tile%2+center)*w-width/2,Math.floor(tile/2)*h+pad,width,h-2*pad]});
   plaque(panel,-sign*1.31,.91,title,caption);
+  displayCase({T,mesh,flat,ink,scene,podium:group(x,0,z,angle),textures,aniso,front});
+ }
+ // Full-height landscape panels in the last corridor bay, before the arena.
+ for(const {x,z,sign,front} of finalists){
+  const angle=-sign*Math.PI/2, art=textures[37].image;
+  const panel=group(-3.3+sign*3.8,.66,z,angle);
+  const half=art.width/2;
+  picture({parent:panel,x:0,y:1.69,w:3.04/frameScale,file:37,
+   rect:[(sign<0?0:half)+4,0,half-8,art.height]});
   displayCase({T,mesh,flat,ink,scene,podium:group(x,0,z,angle),textures,aniso,front});
  }
  mewGallery({T,scene,mesh,group,flat,ink,textures,aniso});

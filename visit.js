@@ -69,7 +69,7 @@ function reset(index=0){
   pos.x=x-sign*(portrait?1.67:2.05);pos.z=z;
   yaw=-sign*Math.PI/2;pitch=index>=19?.018:.073;
  }else if(index===21){
-  pos.x=-3.3;pos.z=(portrait?-22.3:-25.55)-mewExtra;yaw=0;pitch=.092;
+  pos.x=-3.3;pos.z=lastBayZ+(portrait?7.4:5.25);yaw=0;pitch=.088;
  }else if(index===8){
   pos.x=-3.3;pos.z=-14.62-mewBays*bayLength/2;yaw=0;pitch=.03;
  }else if(index===6){
@@ -198,7 +198,6 @@ function move(dx,dz){
  pos.x=clamp(pos.x,-10+radius,10-radius);pos.z=clamp(pos.z,-36+radius-mewExtra,12-radius);
  if(pos.z<-14.16){
   pos.x=clamp(pos.x,-6.94+radius,.34-radius);
-  if(pos.z< -28.9-mewExtra)pos.x=clamp(pos.x,-6.7+radius,.1-radius);
   if(pos.z< -32.15-mewExtra){
    const X=pos.x+3.3,Z=pos.z+32.15+mewExtra,len=Math.hypot(X,Z),limit=3.40-radius;
    if(len>limit){pos.x=-3.3+X*limit/len;pos.z=-32.15-mewExtra+Z*limit/len}
