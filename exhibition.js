@@ -1,7 +1,7 @@
 'use strict';
 // Van Gogh, The Starry Night, 1889. Public domain, MoMA / Google Art Project.
 // https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg
-const artworkFiles=['art/nuit.jpg','art/amphinobi.jpg','art/charkos-1.jpg','art/charkos-2.jpg','art/charkos-3.jpg','art/pikachu-front.jpg','art/pikachu-back.jpg','art/mew-front.jpg','art/mew-back.jpg','art/fusion-front.jpg','art/fusion-back.jpg','art/zenith-front.jpg','art/zenith-back.jpg','art/duo.png','art/jp151-front.jpg','art/jp151-back.jpg','art/svp053-front.jpg','art/svp053-back.jpg','art/upc205-front.jpg','art/upc205-back.jpg','art/fr205-front.jpg','art/fr205-back.jpg','art/quatuor.png','art/holo-front.jpg','art/holo-back.jpg','art/shiny-front.jpg','art/shiny-back.jpg','art/celebrations.png','art/movie-front.jpg','art/movie-back.jpg','art/brillant-front.jpg','art/brillant-back.jpg','art/celeste.png','art/bubble-front.jpg','art/bubble-back.jpg','art/alt251-front.jpg','art/alt251-back.jpg','art/finale.png'];
+const artworkFiles=['art/nuit.jpg','art/amphinobi.jpg','art/charkos-1.jpg','art/charkos-2.jpg','art/charkos-3.jpg','art/pikachu-front.jpg','art/pikachu-back.jpg','art/mew-front.jpg','art/mew-back.jpg','art/fusion-front.jpg','art/fusion-back.jpg','art/zenith-front.jpg','art/zenith-back.jpg','art/duo.png','art/jp151-front.jpg','art/jp151-back.jpg','art/svp053-front.jpg','art/svp053-back.jpg','art/upc205-front.jpg','art/upc205-back.jpg','art/fr205-front.jpg','art/fr205-back.jpg','art/quatuor.png','art/holo-front.jpg','art/holo-back.jpg','art/shiny-front.jpg','art/shiny-back.jpg','art/celebrations.png','art/movie-front.jpg','art/movie-back.jpg','art/brillant-front.jpg','art/brillant-back.jpg','art/celeste.png','art/bubble-front.jpg','art/bubble-back.jpg','art/alt251-front.jpg','art/alt251-back.jpg','art/finale.png','art/rayquaza-front.jpg','art/rayquaza-back.jpg','art/demolosse-front.jpg','art/demolosse-back.jpg'];
 async function hangExhibition(T,scene,renderer){
  const loader=new T.TextureLoader();
  const textures=await Promise.all(artworkFiles.map(url=>loader.loadAsync(url)));
@@ -151,6 +151,11 @@ async function hangExhibition(T,scene,renderer){
   picture({parent:panel,x:0,y:1.69,w:3.04/frameScale,file:37,
    rect:[(sign<0?0:half)+4,0,half-8,art.height]});
   displayCase({T,mesh,flat,ink,scene,podium:group(x,0,z,angle),textures,aniso,front});
+ }
+ // On the two existing easels, facing the entrance.
+ for(const [side,front] of [[-1,38],[1,40]]){
+  const stand=group(8.7-.55-.035,0,-3.4+side*1.16,-Math.PI/2);
+  mountSlab(T,mesh,ink,stand,textures,front,1.237);
  }
  mewGallery({T,scene,mesh,group,flat,ink,textures,aniso});
 }

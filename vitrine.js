@@ -43,42 +43,7 @@ function displayCase({T,mesh,flat,ink,scene,podium,textures,aniso,front=5}){
    box(P,.026,.0015,.007,lip,x,1.419,z);
   }
  }
- const w=.252,h=w*1280/761,t=.025;
- const mount=new T.Group();P.add(mount);mount.position.y=1.407+h/2;
- // Give the narrow acrylic edge a little clearance for fingers and the reticle.
- const target=box(mount,w+.06,h+.06,t+.03,new T.MeshBasicMaterial({visible:false}),0,0,0);
- target.userData.inspect={front,paired:true};
- function round(w,h,r){
-  const a=w/2,b=h/2,s=new T.Shape();
-  s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);
-  s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);
-  s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);
-  return s;
- }
- const edge=round(w,h,.010);
- const block=new T.ExtrudeGeometry(edge,{depth:t,bevelSize:.001,bevelThickness:.001,bevelSegments:3});
- // Keep the bevel and side walls only. Each photo is the actual front or back.
- block.setDrawRange(block.groups[1].start,block.groups[1].count);
- mesh(mount,block,mat(0x605e58,0xdfdcd1,74),0,0,-t/2);
- const film=new T.ShapeGeometry(edge);
- const uv=film.attributes.uv,verts=film.attributes.position;
- for(let i=0;i<uv.count;i++)uv.setXY(i,verts.getX(i)/w+.5,verts.getY(i)/h+.5);
- for(const sign of [1,-1]){
-  const photo=new T.ShaderMaterial({
-   uniforms:{img:{value:textures[sign===1?front:front+1]}},
-   vertexShader:'varying vec2 st;varying vec3 N,P;void main(){st=uv;N=mat3(modelMatrix)*normal;P=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}',
-   fragmentShader:`varying vec2 st;varying vec3 N,P;uniform sampler2D img;
-    void main(){
-     vec3 V=normalize(cameraPosition-P);
-     float fres=pow(1.-clamp(dot(V,normalize(N)),0.,1.),4.);
-     float pool=1.-.085*distance(st,vec2(.5,.8));
-     vec3 col=texture2D(img,st).rgb*vec3(1.095,1.071,1.042)*pool;
-     gl_FragColor=vec4(mix(col,vec3(.95,.94,.87),.12*fres),1.);
-    }`
-  });
-  const print=mesh(mount,film,photo,0,0,sign*(t/2+.001));
-  if(sign<0)print.rotation.y=Math.PI;
- }
+ mountSlab(T,mesh,ink,P,textures,front,1.407);
  // Frameless five-pane cover. The rim tint is confined to the polished glass edges.
  const lampPosition=key.getWorldPosition(new T.Vector3());
  const glass=new T.ShaderMaterial({
@@ -124,4 +89,43 @@ function displayCase({T,mesh,flat,ink,scene,podium,textures,aniso,front=5}){
  }
  const lid=mesh(P,pane,glass,0,2.005,0);
  lid.rotation.x=-Math.PI/2;lid.renderOrder=10;
+}
+
+function mountSlab(T,mesh,ink,P,textures,front,base){
+ const w=.252,h=w*1280/761,t=.025;
+ const mount=new T.Group();P.add(mount);mount.position.y=base+h/2;
+ // Give the narrow acrylic edge a little clearance for fingers and the reticle.
+ const target=mesh(mount,new T.BoxGeometry(w+.06,h+.06,t+.03),new T.MeshBasicMaterial({visible:false}),0,0,0);
+ target.userData.inspect={front,paired:true};
+ function round(w,h,r){
+  const a=w/2,b=h/2,s=new T.Shape();
+  s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);
+  s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);
+  s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);
+  return s;
+ }
+ const edge=round(w,h,.010);
+ const block=new T.ExtrudeGeometry(edge,{depth:t,bevelSize:.001,bevelThickness:.001,bevelSegments:3});
+ // Keep the bevel and side walls only. Each photo is the actual front or back.
+ block.setDrawRange(block.groups[1].start,block.groups[1].count);
+ mesh(mount,block,new T.MeshPhongMaterial({color:ink(0x605e58),specular:ink(0xdfdcd1),shininess:74}),0,0,-t/2);
+ const film=new T.ShapeGeometry(edge);
+ const uv=film.attributes.uv,verts=film.attributes.position;
+ for(let i=0;i<uv.count;i++)uv.setXY(i,verts.getX(i)/w+.5,verts.getY(i)/h+.5);
+ for(const sign of [1,-1]){
+  const photo=new T.ShaderMaterial({
+   uniforms:{img:{value:textures[sign===1?front:front+1]}},
+   vertexShader:'varying vec2 st;varying vec3 N,P;void main(){st=uv;N=mat3(modelMatrix)*normal;P=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}',
+   fragmentShader:`varying vec2 st;varying vec3 N,P;uniform sampler2D img;
+    void main(){
+     vec3 V=normalize(cameraPosition-P);
+     float fres=pow(1.-clamp(dot(V,normalize(N)),0.,1.),4.);
+     float pool=1.-.085*distance(st,vec2(.5,.8));
+     vec3 col=texture2D(img,st).rgb*vec3(1.095,1.071,1.042)*pool;
+     gl_FragColor=vec4(mix(col,vec3(.95,.94,.87),.12*fres),1.);
+    }`
+  });
+  const print=mesh(mount,film,photo,0,0,sign*(t/2+.001));
+  if(sign<0)print.rotation.y=Math.PI;
+ }
 }

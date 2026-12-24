@@ -5,6 +5,8 @@ const scanViewer=(()=>{
  const panels=[...stage.querySelectorAll('figure')],buttons=[...faces.querySelectorAll('button')];
  const charkos={title:'The Stolen Charkos',info:'Charkos GL · Détail du triptyque',crop:[895,798,254,421]};
  const entries={
+  38:{title:'Rayquaza δ',info:'EX Fantômes Holon · FR · 2006 · 16/110',grade:'PSA Authentic'},
+  40:{title:'Démolosse obscur',info:'Neo Destiny · FR · 2002 · 7/105',grade:'PSA Authentic'},
   33:{title:'Mew ex',info:'Destinées de Paldea · FR · 2024 · 232/091',grade:'PSA 9'},
   35:{title:'Mew V',info:'Poing de Fusion · FR · 2021 · 251/264',grade:'PSA 9'},
   28:{title:'Mew',info:'Promo 10e film · Japon · 2007 · Holo',grade:'PSA 9'},
