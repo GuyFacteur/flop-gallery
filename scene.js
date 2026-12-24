@@ -136,7 +136,12 @@ async function buildHall(canvas) {
    gl_FragColor=vec4(clamp((col-.5)*1.07+.523,0.,1.),1.);
  }`;
  const batches=new Map(),floors=[],walls=[];
- for(const [surface,vs,uv] of gallerySurfaces()){
+ for(let [surface,vs,uv] of gallerySurfaces()){
+  if(surface==='slats'&&Math.abs((vs[0][2]+vs[1][2])/2+3.4)<.91&&vs[0][0]<5.4){
+   // Lift just the lower edge of the boards over the doorway, preserving baked UVs.
+   vs=vs.map(([x,y,z])=>[x,y||2.58,z]);
+   uv=uv.map((p,i)=>i>1?p:p.map((u,j)=>u+(uv[3-i][j]-u)*2.58/6.2));
+  }
   const name=surface==='night'&&vs.every(v=>v[1]===0)?'arena':surface;
   if(!batches.has(name))batches.set(name,{points:[],coords:[],indices:[]});
   const {points,coords,indices}=batches.get(name),k=points.length;
@@ -154,7 +159,7 @@ async function buildHall(canvas) {
   const mesh=new T.Mesh(g,material);scene.add(mesh);if(ground)floors.push(mesh);
   if(!ground)walls.push(mesh);
  }
- await hangExhibition(T,scene,renderer);
+ await Promise.all([hangExhibition(T,scene,renderer),childhood(T,scene,walls)]);
  const targets=[],ray=new T.Raycaster();
  scene.traverse(o=>{if(o.userData.inspect)targets.push(o)});
  function pick(x=0,y=0){

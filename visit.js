@@ -1,12 +1,12 @@
 'use strict';
 const byId=id=>document.getElementById(id);
 const canvas=byId('world'),museum=byId('museum'),btn=byId('enter'),help=byId('guide'),stick=byId('stick');
-const radius=.32,blocks=[...cases.map(({x,z})=>[x-.335,x+.335,z-.335,z+.335]),[-6.55,1.3,-2.62,-1.92],[4.2,8.5,1.49,2.31],[-8.485,-7.815,5.215,5.885],
+const radius=.32,blocks=[...[-1,1].map(s=>[7.81,8.49,-3.4+s*1.16-.34,-3.4+s*1.16+.34]),...cases.map(({x,z})=>[x-.335,x+.335,z-.335,z+.335]),[-6.55,1.3,-2.62,-1.92],[4.2,8.5,1.49,2.31],[-8.485,-7.815,5.215,5.885],
  [-10,-5,-14.32,-14],[-1.6,10,-14.32,-14],[-3.635,-2.965,-33.235-mewExtra,-32.565-mewExtra]];
 const pos={x:0,y:1.62,z:8.5},velocity={x:0,z:0},joystick={x:0,z:0},keys=new Set();
 let hall,yaw=0,pitch=0,running=false,visited=false,drag=null,thumb=null,last=0,dirty=true,timer;
 let mode='paused',attempt=0,zoom=1,zoomTarget=1,stopIndex=0;
-const views=['#hall','#amphinobi','#charkos','#pikachu','#verso','#mew','#rumble','#mew-verso','#mew-centre','#fusion','#zenith','#jp151','#svp053','#upc205','#fr205','#holo','#shiny','#movie','#brillant','#bubble','#alt251','#finale'];
+const views=['#hall','#amphinobi','#charkos','#pikachu','#verso','#mew','#rumble','#mew-verso','#mew-centre','#fusion','#zenith','#jp151','#svp053','#upc205','#fr205','#holo','#shiny','#movie','#brillant','#bubble','#alt251','#finale','#enfance'];
 const linkedView=()=>Math.max(0,views.indexOf(location.hash.toLowerCase()));
 const stops=byId('stops'),tourToggle=byId('tourToggle');
 const inspect=byId('inspect'),scans=byId('scans');
@@ -50,7 +50,9 @@ function reset(index=0){
  velocity.x=velocity.z=0;
  const aspect=innerWidth/innerHeight,portrait=aspect<1;
  const span=aspect*Math.tan((portrait?Math.max(79,Math.min(101,2*Math.atan(.41/aspect)*180/Math.PI)):64)*Math.PI/360);
- if(index===1){
+ if(index===22){
+  pos.x=portrait?4.94:5.72;pos.z=-3.4;yaw=-Math.PI/2;pitch=-.088;
+ }else if(index===1){
   pos.x=3.45;pos.z=-14+clamp(3.55/span,3.8,9.3);
   yaw=0;pitch=.023;
  }else if(index===2){
@@ -193,8 +195,15 @@ function move(dx,dz){
   const ax=pos.x-clamp(pos.x,x,X),az=pos.z-clamp(pos.z,z,Z),d=Math.hypot(ax,az);
   if(d<radius&&d>0){const t=radius/d-1;pos.x+=ax*t;pos.z+=az*t}
  }
- const x=pos.x-8.7,z=pos.z+3.4,d=Math.hypot(x,z),r=3.55+radius;
- if(d<r){pos.x=8.7+x*r/d;pos.z=-3.4+z*r/d}
+ const x=pos.x-8.7,z=pos.z+3.4,d=Math.hypot(x,z);
+ // The passage through the drum is open between its two jambs.
+ if(x< -2.72 && Math.abs(z)<.91){
+  if(x> -3.88)pos.z=-3.4+clamp(z,-.83+radius,.83-radius);
+ }else{
+  const inside=d<3.51,limit=inside?3.39-radius:3.55+radius;
+  if((inside?d>limit:d<limit)&&d>0){pos.x=8.7+x*limit/d;pos.z=-3.4+z*limit/d}
+  if(inside)pos.x=Math.min(pos.x,9.34-radius);
+ }
  pos.x=clamp(pos.x,-10+radius,10-radius);pos.z=clamp(pos.z,-36+radius-mewExtra,12-radius);
  if(pos.z<-14.16){
   pos.x=clamp(pos.x,-6.94+radius,.34-radius);
