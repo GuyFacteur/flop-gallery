@@ -2,10 +2,18 @@
 // Repeat pairs of interior bays, leaving the entrance and arena light maps intact.
 const mewPairs=14, bayLength=3.55, mewExtra=mewPairs*2*bayLength;
 const mewBays=4+2*mewPairs;
+const mewEntrance=[-1,1].map(sign=>({
+ sign,x:-3.3+sign*2.15,z:-16.395,front:sign<0?9:11
+}));
 function* gallerySurfaces(){
  const start=-18.17,end=start-2*bayLength;
  for(const [kind,v,uv] of surfaces){
   const depths=v.map(p=>p[2]),near=Math.max(...depths),far=Math.min(...depths);
+  // Reuse the white plinth and the shading baked into its five faces.
+  if(kind==='porcelain'&&near>0){
+   for(const {x,z,sign} of mewEntrance)
+    yield [kind,v.map(([a,b,c])=>[x-sign*(a+8.15),b,z-sign*(c-5.55)]),uv];
+  }
   if(far>=start+.1){yield [kind,v,uv];continue}
   const move=d=>[kind,v.map(([x,y,z])=>[x,y,z-d]),uv];
   if(kind==='rib'){

@@ -80,6 +80,9 @@ async function buildHall(canvas) {
       col*=.64+.36*smoothstep(.0,.17,length(max(abs(local)-.335,0.)));
      #else
       col*=.82+.18*smoothstep(0.,.30,3.8-side);
+      vec2 plinth=abs(vec2(side-2.15,p.z+16.395));
+      col+=vec3(.09,.073,.06)*exp(-1.7*dot(plinth,plinth));
+      col*=.55+.45*smoothstep(0.,.26,length(max(plinth-.335,0.)));
       col+=vec3(.18,.051,.098)*exp(-4.*abs(side-3.6));
      #endif
      #endif
@@ -108,6 +111,7 @@ async function buildHall(canvas) {
      if(n.y>.9){
        vec2 q=p.z< -14.?abs(p.zx+vec2(${(32.9+mewExtra).toFixed(3)},3.3)):abs(p.xz-vec2(-8.15,5.55));
        col*=.88+.12*smoothstep(.0,.015,.335-max(q.x,q.y));
+       if(p.z< -14.&&p.z> -20.)q=abs(vec2(abs(p.x+3.3)-2.15,p.z+16.395));
        vec2 foot=max(abs(q-vec2(.0,.084))-vec2(.035,.015),vec2(0.));
        col*=.76+.24*smoothstep(.0,.019,length(foot));
      }

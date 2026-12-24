@@ -80,14 +80,16 @@ function displayCase({T,mesh,flat,ink,scene,podium,textures,aniso,front=5}){
   if(sign<0)print.rotation.y=Math.PI;
  }
  // Frameless five-pane cover. The rim tint is confined to the polished glass edges.
+ const lampPosition=key.getWorldPosition(new T.Vector3());
  const glass=new T.ShaderMaterial({
+  uniforms:{spot:{value:lampPosition}},
   transparent:true,depthWrite:false,side:T.DoubleSide,
   vertexShader:`varying vec3 n,p;varying vec2 st;
    void main(){
     n=mat3(modelMatrix)*normal;p=(modelMatrix*vec4(position,1.)).xyz;st=uv;
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
    }`,
-  fragmentShader:`varying vec3 n,p;varying vec2 st;
+  fragmentShader:`uniform vec3 spot;varying vec3 n,p;varying vec2 st;
    void main(){
     vec3 N=normalize(n),V=normalize(cameraPosition-p);
     float cosI=abs(dot(N,V)),fresnel=pow(1.-cosI,4.);
@@ -98,7 +100,6 @@ function displayCase({T,mesh,flat,ink,scene,podium,textures,aniso,front=5}){
     float lightwell=(1.-smoothstep(5.86,6.12,bounds.x))*(1.-smoothstep(7.25,7.53,bounds.y))*step(.02,R.y);
     vec2 bars=abs(fract((sky-vec2(-5.4,-6.5))/vec2(2.,2.97)+.5)-.5);
     float highlight=lightwell*(.16+.84*smoothstep(.018,.048,min(bars.x,bars.y)));
-    vec3 spot=p.z< -14.?vec3(-3.3,4.14,-${(32.2+mewExtra).toFixed(3)}):vec3(-7.45,4.14,5.55);
     if(p.z< -14.)highlight=.8*(1.-smoothstep(.065,.18,abs(R.y-.74)));
     float lamp=pow(max(0.,dot(R,normalize(spot-p))),680.);
     vec2 gap=min(st,1.-st)*.67;

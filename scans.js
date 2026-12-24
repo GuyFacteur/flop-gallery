@@ -8,6 +8,8 @@ const scanViewer=(()=>{
   1:{title:'Amphinobi ★',info:'Détail de l’œuvre',crop:[964,820,198,281]},
   2:charkos,3:charkos,
   5:{title:'Pikachu',info:'Grey Felt Hat · 2023 · SVP 085',grade:'PSA 9'},
+  9:{title:'Mew V',info:'Poing de Fusion · 2021 · 113/264',grade:'PSA 9'},
+  11:{title:'Mew V',info:'Zénith Suprême · 2023 · 060/159',grade:'PSA 9'},
   7:{title:'Mew',info:'Pokémon Rumble · 2009 · 10/16',grade:'PSA 8'}
  };
  const bound=(v,limit)=>Math.max(-limit,Math.min(limit,v));
