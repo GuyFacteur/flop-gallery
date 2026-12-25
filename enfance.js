@@ -1,51 +1,7 @@
 'use strict';
-// French physical expansion families (TCGdex), in release order.
-const albums=[
- ['base','Base'],['neo','Neo'],['ecard','e-Cards'],['ex','EX'],
- ['dp','Diamant & Perle'],['pl','Platine'],['hgss','HeartGold','SoulSilver'],
- ['col',"L’Appel des",'Légendes'],['bw','Noir & Blanc'],['xy','XY'],
- ['sm','Soleil et Lune'],['swsh','Épée et Bouclier'],['sv','Écarlate et Violet'],['me','Méga-Évolution']
-];
-async function albumSpines(T){
- const sheet=document.createElement('canvas');
- sheet.width=sheet.height=2048;
- const c=sheet.getContext('2d');
- await Promise.all(albums.map(async ([id,...lines],i)=>{
-  const logo=new Image();
-  logo.src='art/bloc-'+id+(i?'.png':'.svg');
-  await logo.decode();
-  // Bound the printed part of logos with transparent margins.
-  const tmp=document.createElement('canvas'),w=tmp.width=logo.width,h=tmp.height=logo.height;
-  const ctx=tmp.getContext('2d');ctx.drawImage(logo,0,0);
-  const px=ctx.getImageData(0,0,w,h).data;
-  let l=w,r=0,t=h,b=0;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(px[(y*w+x)*4+3]>35){
-   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
-  }
-  const a=r-l+1,d=b-t+1,s=Math.min(456/a,177/d);
-  c.save();c.translate(i%8*256,Math.floor(i/8)*1024);
-  const leather=c.createLinearGradient(0,0,256,0);
-  ['#100e10','#53494a','#29252a','#211d22','#332e32','#100e10'].forEach((col,j)=>leather.addColorStop([0,.058,.17,.79,.94,1][j],col));
-  c.fillStyle=leather;c.fillRect(0,0,256,1024);
-  c.fillStyle='#efe6d7';c.textAlign='center';
-  c.font='italic bold 34px Georgia';c.fillText('Ultra•PRO',128,87,172);
-  c.font='25px Georgia';c.fillText('COLLECTORS',128,150,184);
-  c.font='bold 17px Georgia';c.fillText('A L B U M',128,174);
-  c.strokeStyle='#c9beac';c.lineWidth=3;c.strokeRect(34,121,188,62);
-  c.save();c.translate(128,470);c.rotate(Math.PI/2);
-  c.drawImage(logo,l,t,a,d,-a*s/2,-d*s/2,a*s,d*s);c.restore();
-  c.fillStyle='#ded3bc';c.fillRect(28,741,200,234);
-  c.fillStyle='#30282a';c.strokeStyle=c.fillStyle;c.strokeRect(36,749,184,218);
-  c.font='bold 65px Georgia';c.fillText(String(i+1).padStart(2,'0'),128,830);
-  c.fillRect(55,851,146,3);
-  c.font='bold 28px Georgia';lines.forEach((v,j)=>c.fillText(v,128,916-17*(lines.length-1)+j*34,165));
-  c.restore();
- }));
- const texture=new T.CanvasTexture(sheet);texture.anisotropy=8;return texture;
-}
 async function childhood(T,scene,walls){
- const [atlas,spines]=await Promise.all([new T.TextureLoader().loadAsync('art/enfance.png'),albumSpines(T)]);
- atlas.anisotropy=4;
+ const [atlas,spines]=await Promise.all([new T.TextureLoader().loadAsync('art/enfance.png'),new T.TextureLoader().loadAsync("art/extensions.jpg")]);
+ atlas.anisotropy=4;spines.anisotropy=8;
  const root=new T.Group();scene.add(root);root.position.set(8.7,0,-3.4);root.rotation.y=-Math.PI/2;
  const pi=Math.PI,sin=Math.sin,cos=Math.cos;
  // Bake the local geometry into a single draw, keeping the light pools in room space.
@@ -104,17 +60,31 @@ async function childhood(T,scene,walls){
  box(0,1.58,-1.26,6.52,3.16,.055,1);
  // Back wall, binder bays, dusty ledges and drawers.
  // 4 columns × 5 shelves, 941 mm clear. 12 albums at 78 mm pitch.
- const runs=[[0,4],[4,3],[7,3],[10,4]];
+ // Read each column from top to bottom. Gaps separate adjacent blocks.
+ const rows=[
+  [[4],[4],[2],[8],[7]],
+  [[7,3],[4,1],[11],[8],[7]],
+  [[8],[8],[6],[6],[5]],
+  [[8],[8],[4],[4],[]]
+ ];
+ let next=0;
+ const columns=rows.map(levels=>levels.map(blocks=>blocks.map(count=>{
+  const first=next;next+=count;return {first,count};
+ })));
  function shelve(center,column){
-  const [first,count]=runs[column],pitch=.078;
-  const start=center+(column%2?-.424:.424-(count-1)*pitch);
-  for(let j=0;j<count;j++){
-   const i=first+j,x=start+j*pitch,z=-.756-.007*Math.sin(i*7.9);
-   const y=.695+2*.448+.175;
-   box(x,y,z-.006,.074,.35,.012,12+i);
-   for(const side of [-1,1])box(x+side*.034,y,z-.174,.006,.35,.330,11);
-   box(x,y,z-.175,.061,.331,.31,11,.72);
-  }
+  columns[column].forEach((blocks,level)=>{
+   let start=center-.422;
+   for(const {first,count} of blocks){
+    for(let j=0;j<count;j++){
+     const i=first+j,x=start+j*.078,z=-.756-.007*Math.sin(i*7.9);
+     const y=.695+(4-level)*.448+.175;
+     box(x,y,z-.006,.074,.35,.012,12+i);
+     for(const side of [-1,1])box(x+side*.034,y,z-.174,.006,.35,.330,11);
+     box(x,y,z-.175,.061,.331,.31,11,.72);
+    }
+    start+=count*.078+.035;
+   }
+  });
  }
  function drawer(x,y,z,w,h){
   box(x,y,z,w,h,.055,0,.93);
@@ -204,13 +174,13 @@ async function childhood(T,scene,walls){
     vec3 q=vec3(abs(p.x),p.y,p.z),N=abs(n);
     if(k>10.5){
      float id=floor(k+.5)-12.;
-     vec2 cell=vec2(mod(id,8.),1.-floor(id/8.));
+     vec2 cell=vec2(mod(id,32.),3.-floor(id/32.));
      vec3 cover=vec3(.105,.092,.102);
-     if(k>11.5&&n.z>.9)cover=texture2D(spines,(cell+.01+.98*st)/vec2(8.,2.)).rgb;
+     if(k>11.5&&n.z>.9)cover=texture2D(spines,(cell+.01+.98*st)/vec2(32.,4.)).rgb;
      float grain=dust(floor(vec2(p.x-p.z,p.y)*960.));
      cover+=.035*(grain-.5)+.095*max(n.y,0.)*grain;
      float shade=.68+.32*smoothstep(-1.1,-.77,p.z);
-     shade*=.64+.36*smoothstep(1.59,1.63,p.y);
+     shade*=.64+.36*smoothstep(0.,.04,mod(p.y-.694,.448));
      gl_FragColor=vec4(cover*vec3(1.,.945,.88)*shade*b,1.);return;
     }
     float lamp=sq(q-vec3(.772,2.035,-1.02));
