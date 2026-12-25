@@ -1,6 +1,50 @@
 'use strict';
+// French physical expansion families (TCGdex), in release order.
+const albums=[
+ ['base','Base'],['neo','Neo'],['ecard','e-Cards'],['ex','EX'],
+ ['dp','Diamant & Perle'],['pl','Platine'],['hgss','HeartGold','SoulSilver'],
+ ['col',"L’Appel des",'Légendes'],['bw','Noir & Blanc'],['xy','XY'],
+ ['sm','Soleil et Lune'],['swsh','Épée et Bouclier'],['sv','Écarlate et Violet'],['me','Méga-Évolution']
+];
+async function albumSpines(T){
+ const sheet=document.createElement('canvas');
+ sheet.width=sheet.height=2048;
+ const c=sheet.getContext('2d');
+ await Promise.all(albums.map(async ([id,...lines],i)=>{
+  const logo=new Image();
+  logo.src='art/bloc-'+id+(i?'.png':'.svg');
+  await logo.decode();
+  // Bound the printed part of logos with transparent margins.
+  const tmp=document.createElement('canvas'),w=tmp.width=logo.width,h=tmp.height=logo.height;
+  const ctx=tmp.getContext('2d');ctx.drawImage(logo,0,0);
+  const px=ctx.getImageData(0,0,w,h).data;
+  let l=w,r=0,t=h,b=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(px[(y*w+x)*4+3]>35){
+   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+  }
+  const a=r-l+1,d=b-t+1,s=Math.min(456/a,177/d);
+  c.save();c.translate(i%8*256,Math.floor(i/8)*1024);
+  const leather=c.createLinearGradient(0,0,256,0);
+  ['#100e10','#53494a','#29252a','#211d22','#332e32','#100e10'].forEach((col,j)=>leather.addColorStop([0,.058,.17,.79,.94,1][j],col));
+  c.fillStyle=leather;c.fillRect(0,0,256,1024);
+  c.fillStyle='#efe6d7';c.textAlign='center';
+  c.font='italic bold 34px Georgia';c.fillText('Ultra•PRO',128,87,172);
+  c.font='25px Georgia';c.fillText('COLLECTORS',128,150,184);
+  c.font='bold 17px Georgia';c.fillText('A L B U M',128,174);
+  c.strokeStyle='#c9beac';c.lineWidth=3;c.strokeRect(34,121,188,62);
+  c.save();c.translate(128,470);c.rotate(Math.PI/2);
+  c.drawImage(logo,l,t,a,d,-a*s/2,-d*s/2,a*s,d*s);c.restore();
+  c.fillStyle='#ded3bc';c.fillRect(28,741,200,234);
+  c.fillStyle='#30282a';c.strokeStyle=c.fillStyle;c.strokeRect(36,749,184,218);
+  c.font='bold 65px Georgia';c.fillText(String(i+1).padStart(2,'0'),128,830);
+  c.fillRect(55,851,146,3);
+  c.font='bold 28px Georgia';lines.forEach((v,j)=>c.fillText(v,128,916-17*(lines.length-1)+j*34,165));
+  c.restore();
+ }));
+ const texture=new T.CanvasTexture(sheet);texture.anisotropy=8;return texture;
+}
 async function childhood(T,scene,walls){
- const atlas=await new T.TextureLoader().loadAsync('art/enfance.png');
+ const [atlas,spines]=await Promise.all([new T.TextureLoader().loadAsync('art/enfance.png'),albumSpines(T)]);
  atlas.anisotropy=4;
  const root=new T.Group();scene.add(root);root.position.set(8.7,0,-3.4);root.rotation.y=-Math.PI/2;
  const pi=Math.PI,sin=Math.sin,cos=Math.cos;
@@ -58,7 +102,20 @@ async function childhood(T,scene,walls){
  box(0,.014,3.43,1.75,.026,.29,0);
  plane(0,.024,.95,3.83,3.49,2,1,0,-pi/2);
  box(0,1.58,-1.26,6.52,3.16,.055,1);
- // Back wall, empty binder bays, dusty ledges and drawers.
+ // Back wall, binder bays, dusty ledges and drawers.
+ // 4 columns × 5 shelves, 941 mm clear. 12 albums at 78 mm pitch.
+ const runs=[[0,4],[4,3],[7,3],[10,4]];
+ function shelve(center,column){
+  const [first,count]=runs[column],pitch=.078;
+  const start=center+(column%2?-.424:.424-(count-1)*pitch);
+  for(let j=0;j<count;j++){
+   const i=first+j,x=start+j*pitch,z=-.756-.007*Math.sin(i*7.9);
+   const y=.695+2*.448+.175;
+   box(x,y,z-.006,.074,.35,.012,12+i);
+   for(const side of [-1,1])box(x+side*.034,y,z-.174,.006,.35,.330,11);
+   box(x,y,z-.175,.061,.331,.31,11,.72);
+  }
+ }
  function drawer(x,y,z,w,h){
   box(x,y,z,w,h,.055,0,.93);
   box(x,y,z+.031,w-.084,h-.061,.015,0,.68);
@@ -69,6 +126,7 @@ async function childhood(T,scene,walls){
  for(const s of [-1,1]){
   for(let j=0;j<2;j++){
    const x=s*(1.46+j*1.065);
+   shelve(x,s<0?1-j:2+j);
    box(x,1.54,-1.18,1.07,2.92,.05,0,.52);
    box(x,.34,-.97,1.067,.65,.46,6);
    for(const a of [-1,1]){
@@ -111,7 +169,7 @@ async function childhood(T,scene,walls){
    box(x+a*.066,1.225,z+.027,.026,.024,.078,4);
    box(x+a*.066,1.237,z+.061,.026,.036,.014,4);
   }
-  // Square glass hood above the empty brass easel.
+  // Square glass hood above the brass easel.
   const glass=new T.BoxGeometry(.669,.694,.669);
   const hood=new T.Mesh(glass,new T.ShaderMaterial({transparent:true,depthWrite:false,
    vertexShader:'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
@@ -130,10 +188,10 @@ async function childhood(T,scene,walls){
  const g=new T.BufferGeometry();
  for(const [name,data,size] of [['position',pos,3],['normal',norm,3],['uv',uv,2],['kind',kind,1],['tone',tone,1]])g.setAttribute(name,new T.Float32BufferAttribute(data,size));
  g.setIndex(idx);
- const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{atlas:{value:atlas}},
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{atlas:{value:atlas},spines:{value:spines}},
   vertexShader:`attribute float kind,tone; varying float k,b;varying vec3 p,n;varying vec2 st;
    void main(){p=position;n=normal;k=kind;b=tone;st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform sampler2D atlas;varying float k,b;varying vec3 p,n;varying vec2 st;
+  fragmentShader:`uniform sampler2D atlas,spines;varying float k,b;varying vec3 p,n;varying vec2 st;
    vec3 tex(vec2 a,vec2 cell){return texture2D(atlas,cell*.5+.005+.49*a).rgb;}
    float sq(vec3 v){return dot(v,v);}
    float dust(vec2 a){vec3 t=fract(vec3(a.xyx)*.1031);t+=dot(t,t.yzx+33.33);return fract((t.x+t.y)*t.z);}
@@ -144,6 +202,17 @@ async function childhood(T,scene,walls){
    }
    void main(){
     vec3 q=vec3(abs(p.x),p.y,p.z),N=abs(n);
+    if(k>10.5){
+     float id=floor(k+.5)-12.;
+     vec2 cell=vec2(mod(id,8.),1.-floor(id/8.));
+     vec3 cover=vec3(.105,.092,.102);
+     if(k>11.5&&n.z>.9)cover=texture2D(spines,(cell+.01+.98*st)/vec2(8.,2.)).rgb;
+     float grain=dust(floor(vec2(p.x-p.z,p.y)*960.));
+     cover+=.035*(grain-.5)+.095*max(n.y,0.)*grain;
+     float shade=.68+.32*smoothstep(-1.1,-.77,p.z);
+     shade*=.64+.36*smoothstep(1.59,1.63,p.y);
+     gl_FragColor=vec4(cover*vec3(1.,.945,.88)*shade*b,1.);return;
+    }
     float lamp=sq(q-vec3(.772,2.035,-1.02));
     float pool=length(q.xz-vec2(1.16,.55));
     float h=max(.01,2.63-p.y);
